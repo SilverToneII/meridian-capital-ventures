@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Meridian Capital Ventures — We produce culture that lasts.</title>
+  <meta name="description" content="Meridian Capital Ventures develops and produces cultural properties: fine art, festivals, public art, hospitality and consumer brands.">
+  <meta name="theme-color" content="#e8e8e5">
+  <link rel="icon" href="assets/logo-ring.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap">
+  <link rel="stylesheet" href="styles.css?v=10">
+</head>
+<body>
+
+  <!-- The ribbon: a ring of 22 rows turning around its X axis -->
+  <main id="stage" class="stage" aria-label="Meridian's ventures, on a turning ribbon">
+    <div class="loop" id="loop">
+      <div class="ring" id="ring"></div>
+    </div>
+  </main>
+
+  <!-- The editorial frame -->
+  <div class="frame" id="frame">
+    <header class="top">
+      <nav class="nav-left rise" style="--i:0" aria-label="Main">
+        <button type="button" class="nav-link" data-open="venturesDialog">Ventures</button>
+        <button type="button" class="nav-link nav-about" data-open="aboutDialog">About</button>
+      </nav>
+      <a class="brand rise" style="--i:1" href="./" aria-label="Meridian Capital Ventures, home">
+        <img src="assets/logo-wordmark.png" alt="Meridian Capital Ventures" class="logo">
+      </a>
+      <div class="nav-right rise" style="--i:2">
+        <a class="combo" id="talkLink" href="#">
+          <span class="combo-dot" aria-hidden="true">↗</span>
+          <span class="combo-pill">Let’s talk</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- One scrolling line: what we do, where, how many -->
+    <div class="ticker rise" style="--i:3">
+      <p class="sr-only" id="tickerText"></p>
+      <div class="tk-track" id="tickerTrack" aria-hidden="true"></div>
+    </div>
+
+    <section class="intro">
+      <p class="status rise" style="--i:3"><span class="dot" aria-hidden="true"></span>Open to partners</p>
+      <h1 class="headline rise" style="--i:4">
+        <span class="h-soft">Meridian Capital Ventures.</span>
+        <span>We produce</span>
+        <span><em>culture</em></span>
+        <span>that lasts.</span>
+      </h1>
+    </section>
+
+    <section class="now rise" style="--i:5" aria-live="polite">
+      <p class="now-label">Now passing</p>
+      <div class="now-body" id="nowBody">
+        <p class="counter"><span id="nowNum">01</span><small id="nowTotal">/07</small></p>
+        <div class="now-text">
+          <span class="now-tag" id="nowTag"></span>
+          <button type="button" class="now-name" id="nowName">Harlem Fine Arts Show</button>
+          <p class="now-desc" id="nowDesc"></p>
+        </div>
+      </div>
+      <ol class="track" id="track" aria-label="Ventures 01 to 07"></ol>
+    </section>
+
+    <footer class="foot rise" style="--i:7">
+      <span class="foot-left"><span class="clock" id="clock"></span> ET <span class="foot-sep">/</span> <span id="footCities"></span></span>
+      <span class="foot-hint hint-desktop"><b>Drag</b> to spin · <b>Hover</b> to peek · <b>Click</b> to open</span>
+      <span class="foot-hint hint-touch"><b>Swipe</b> to spin · <b>Tap</b> a tile</span>
+      <span class="foot-right">© 2026 Meridian Capital Ventures</span>
+    </footer>
+  </div>
+
+  <!-- Hover pop-up -->
+  <div class="pop" id="pop" aria-hidden="true">
+    <div class="pop-poster" id="popPoster"></div>
+    <p class="pop-label" id="popLabel"></p>
+    <p class="pop-title" id="popTitle"></p>
+    <p class="pop-desc" id="popDesc"></p>
+    <span class="combo combo-sm">
+      <span class="combo-dot" id="popIcon">↗</span>
+      <span class="combo-pill" id="popCta"></span>
+    </span>
+  </div>
+
+  <!-- Project card: a selected tile grows into this -->
+  <dialog class="dlg dlg-project" id="tileDialog" aria-labelledby="tileDlgTitle">
+    <div class="dlg-inner">
+      <button type="button" class="dlg-x" data-close aria-label="Close">✕</button>
+      <div class="dlg-poster" id="tileDlgPoster"></div>
+      <p class="dlg-label" id="tileDlgLabel"></p>
+      <h2 class="dlg-title" id="tileDlgTitle"></h2>
+      <p class="dlg-text" id="tileDlgText"></p>
+      <dl class="facts" id="tileDlgFacts"></dl>
+      <div class="dlg-strip" id="tileDlgStrip" hidden></div>
+      <div class="dlg-actions">
+        <a class="combo" id="tileDlgGo" href="#">
+          <span class="combo-dot" id="tileDlgGoIcon" aria-hidden="true">↗</span>
+          <span class="combo-pill" id="tileDlgGoText"></span>
+        </a>
+        <button type="button" class="btn" data-close>Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Ventures list -->
+  <dialog class="dlg dlg-lineup" id="venturesDialog" aria-labelledby="venturesTitle">
+    <div class="dlg-inner">
+      <button type="button" class="dlg-x" data-close aria-label="Close">✕</button>
+      <p class="dlg-label">Ventures</p>
+      <h2 class="dlg-title" id="venturesTitle">Our properties</h2>
+      <ol class="vlist" id="ventureList"></ol>
+      <div class="dlg-actions">
+        <button type="button" class="btn" data-close>Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Let's talk: book a call or send an email -->
+  <dialog class="dlg dlg-talk" id="talkDialog" aria-labelledby="talkTitle">
+    <div class="dlg-inner">
+      <button type="button" class="dlg-x" data-close aria-label="Close">✕</button>
+      <h2 class="dlg-title" id="talkTitle">Let’s talk</h2>
+      <p class="dlg-text" id="talkText"></p>
+      <ul class="vlist talk-list">
+        <li id="talkBookRow" hidden>
+          <a id="talkBook" target="_blank" rel="noopener">
+            <span class="v-main"><span class="v-title">Book a call</span><span class="v-desc">Pick an open time. The calendar invite comes to your inbox.</span></span>
+            <span class="v-arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li>
+          <a id="talkEmail">
+            <span class="v-main"><span class="v-title">Send an email</span><span class="v-desc">Opens in your mail app with a few prompts to fill in.</span></span>
+            <span class="v-arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+      </ul>
+      <div class="talk-copy">
+        <span class="talk-addr" id="talkAddr"></span>
+        <button type="button" class="btn" id="talkCopy">Copy address</button>
+      </div>
+      <p class="sr-only" role="status" id="talkStatus"></p>
+    </div>
+  </dialog>
+
+  <!-- About -->
+  <dialog class="dlg dlg-wide" id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dlg-inner">
+      <button type="button" class="dlg-x" data-close aria-label="Close">✕</button>
+      <p class="dlg-label">About</p>
+      <h2 class="dlg-title" id="aboutTitle">We build culture that lasts.</h2>
+      <p class="dlg-text" id="aboutText"></p>
+      <h3 class="dlg-sub">Founding partners</h3>
+      <ul class="team" id="teamList"></ul>
+      <h3 class="dlg-sub">Process</h3>
+      <p class="dlg-text" id="processText"></p>
+      <h3 class="dlg-sub">Capabilities</h3>
+      <ul class="tags" id="capTags"></ul>
+      <h3 class="dlg-sub">Numbers</h3>
+      <ul class="numbers" id="aboutNumbers"></ul>
+      <h3 class="dlg-sub">Have a property worth building? Let’s talk.</h3>
+      <a class="big-email" id="aboutEmail" href="#"></a>
+      <div class="dlg-actions">
+        <button type="button" class="btn" data-close>Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="app.js?v=7"></script>
+</body>
+</html>
