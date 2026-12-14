@@ -153,11 +153,16 @@
     C('title', { label: 'Partners', title: ['Let’s talk'], bg: 'orange' }),
   ];
 
-  // Every card stands on edge, fanned around a level circle.
-  const N = CARDS.length;
-  const STEP = 360 / N;                  // degrees per card
-  const RADIUS = 420;                    // to the middle of a card; its size is .row in styles.css
-  const EYE = 1300;                      // eye distance; scale() leaves depth alone, so it suits every screen
+  // The cards lie along a level circle and join into one band: two rows, with the
+  // same thin gap above, below and beside every card. CARDS fills it column by
+  // column, top then bottom, so it needs an even number of cards.
+  const ROWS = 2;
+  const COLS = CARDS.length / ROWS;
+  const STEP = 360 / COLS;               // degrees per column
+  const CARD_W = 200, CARD_H = 124;      // .row in styles.css
+  const GAP = 8;
+  const RADIUS = (CARD_W + GAP) / 2 / Math.tan(Math.PI / COLS);   // makes the band close exactly
+  const EYE = 1800;                      // eye distance; scale() leaves depth alone, so it suits every screen
 
   const CALM = 7;        // deg/s
   const INTRO = 160;     // deg/s
@@ -230,8 +235,9 @@
   CARDS.forEach((t, i) => {
     const row = document.createElement('div');
     row.className = 'row';
-    const deg = i * STEP;
-    row.style.transform = `rotateY(${deg}deg) translateZ(${RADIUS}px) rotateY(90deg)`;
+    const deg = Math.floor(i / ROWS) * STEP;
+    const y = (i % ROWS - (ROWS - 1) / 2) * (CARD_H + GAP);
+    row.style.transform = `rotateY(${deg}deg) translate3d(0, ${y}px, ${RADIUS}px)`;
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'tile';
@@ -347,8 +353,11 @@
 
   const calm = () => (reduceMotion.matches ? 0 : CALM);
   const norm = a => ((a % 360) + 540) % 360 - 180;
-  const frontCard = () => ((Math.round(-angle / STEP) % N) + N) % N;
-  const angleForCard = i => angle + norm(-i * STEP - angle);
+  const frontCol = () => ((Math.round(-angle / STEP) % COLS) + COLS) % COLS;
+  const angleForCol = c => angle + norm(-c * STEP - angle);
+  const colOf = i => Math.floor(i / ROWS);
+  // The venture a column stands for: its first venture card, if it has one.
+  const leadOf = c => CARDS.slice(c * ROWS, (c + 1) * ROWS).find(t => t.kind === 'venture');
 
   /* ---------- Frame loop ---------- */
 
@@ -392,7 +401,7 @@
       const bright = c > 0 ? .86 + .14 * c : .78 + .08 * (1 + c);
       el.style.setProperty('--dim', (1 - bright).toFixed(3));
       // seen from behind: flip the art so it still reads
-      el.classList.toggle('is-inside', Math.sin(rad) * eyeZ > c * eyeX / scale);
+      el.classList.toggle('is-inside', Math.sin(rad) * eyeX / scale + c * eyeZ < RADIUS);
     }
 
     if (pointerType === 'mouse' && mouse.inside && !dragging && !dialogOpen) {
@@ -412,8 +421,8 @@
   let swapTimer = 0;
 
   function updateNow() {
-    const vt = CARDS[frontCard()];
-    if (vt.kind !== 'venture' || vt.v === frontVenture) return;
+    const vt = leadOf(frontCol());
+    if (!vt || vt.v === frontVenture) return;
     frontVenture = vt.v;
     track.querySelectorAll('button').forEach((b, i) => b.classList.toggle('is-on', i === vt.v));
     const v = VENTURES[vt.v];
@@ -441,9 +450,9 @@
     const b = e.target.closest('button[data-v]');
     if (!b) return;
     const vi = Number(b.dataset.v);
-    // Bring the middle of the venture's run of cards to the front.
-    const own = [...CARDS.keys()].filter(i => CARDS[i].kind === 'venture' && CARDS[i].v === vi);
-    snapTo = angleForCard((own[0] + own[own.length - 1]) / 2);
+    // Bring the middle of the venture's run of columns to the front.
+    const own = [...Array(COLS).keys()].filter(c => leadOf(c)?.v === vi);
+    snapTo = angleForCol(own[Math.floor((own.length - 1) / 2)]);
     snapUntil = performance.now() + 2500;
   });
 
@@ -743,8 +752,7 @@
     if (!tileEl) return;
     if (!tileEl.matches(':focus-visible')) { tileEl.blur(); return; }
     focusedTile = tileEl;
-    // a fanned card is edge-on at the very front, so hold it a little to the left
-    snapTo = angleForCard(Number(tileEl.dataset.idx)) - 34;
+    snapTo = angleForCol(colOf(Number(tileEl.dataset.idx)));
   });
   ring.addEventListener('focusout', e => {
     if (e.target === focusedTile) {
@@ -759,11 +767,11 @@
     if (!dir) return;
     e.preventDefault();
     if (focusedTile) {
-      const c = (Number(focusedTile.dataset.idx) + dir + N) % N;
+      const c = (Number(focusedTile.dataset.idx) + dir + CARDS.length) % CARDS.length;
       rows[c].el.querySelector('.tile').focus({ preventScroll: true });
       return;
     }
-    const base = snapTo ?? angleForCard(frontCard());
+    const base = snapTo ?? angleForCol(frontCol());
     snapTo = base - dir * STEP;
     snapUntil = performance.now() + 2500;
   });
