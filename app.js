@@ -27,7 +27,7 @@
     // Alphabetical by last name.
     { name: 'Ernest Coursey Jr.', role: 'Chief Operating Officer', focus: 'Operations & partnerships', email: 'ernestjr@meridiancapventures.com' },
     { name: 'Matt Michael', role: 'Chief Strategy Officer', focus: 'Legal & strategic leadership', email: 'matt@meridiancapventures.com' },
-    { name: 'LaBrew Solomon II', role: 'Chief Creative Officer', focus: 'Design, brand & technology', email: EMAIL },
+    { name: 'LaBrew Solomon II', role: 'Chief Innovations Officer', focus: 'Design, brand & technology', email: EMAIL },
   ];
 
   const CITIES = ['Harlem', 'Washington, D.C.', 'Richmond', 'Atlantic City'];
