@@ -127,7 +127,7 @@ button { font: inherit; color: inherit; }
   inset: 0;
   z-index: 2;
   overflow: hidden;
-  perspective: 1800px;
+  perspective: 1800px;   /* app.js sets it to suit the ring's size */
   perspective-origin: 50% var(--cy, 50%);
   cursor: grab;
   touch-action: none;
@@ -144,7 +144,7 @@ button { font: inherit; color: inherit; }
   width: 0;
   height: 0;
   transform-style: preserve-3d;
-  transform: scale(var(--s, .5)) rotateZ(-10deg) rotateY(32deg);
+  transform: scale(var(--s, .5)) rotateX(-25deg);
 }
 .ring {
   position: absolute;
@@ -155,12 +155,12 @@ button { font: inherit; color: inherit; }
 
 .row {
   position: absolute;
-  left: -140px;
+  /* 200 by 124: the golden ratio, like the type and spacing scale */
+  left: -100px;
   top: -62px;
-  width: 280px;
+  width: 200px;
   height: 124px;
   display: flex;
-  gap: 5px;
   backface-visibility: visible;
   --dim: 0;
 }
@@ -174,30 +174,16 @@ button { font: inherit; color: inherit; }
   border: 0;
   border-radius: var(--r1);
   overflow: visible;
-  background: var(--black);
+  background: none;
   cursor: pointer;
   backface-visibility: visible;
   outline: 0 solid var(--black);
   outline-offset: 0;
   transition: outline-width .15s ease, filter .2s ease;
 }
+/* the far side is seen from behind: mirror it back so the art reads */
+.row.is-inside .tile { transform: scaleX(-1); }
 .tile > .poster { border-radius: var(--r1); }
-/* short code above each tile, e.g. "01 HFAS" */
-.tile::before {
-  content: attr(data-code);
-  position: absolute;
-  left: 2px;
-  bottom: calc(100% + 4px);
-  font-family: var(--mono);
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--ink);
-  opacity: calc(1 - var(--dim) * 2.2);
-  pointer-events: none;
-}
 .tile::after {
   content: "";
   position: absolute;
@@ -218,306 +204,103 @@ button { font: inherit; color: inherit; }
 .tile.is-selected::after,
 .tile:focus-visible::after { opacity: 0; }
 
-/* ---------- Posters (shared by tiles, pop-up, project card) ---------- */
+/* ---------- Cards (shared by the ring, the pop-up and the project card) ----------
+   One grid for all of them, drawn 200 by 124 units:
+     12 units of margin on every side
+     a label line at the top, the title at the bottom left
+   --u is one unit, so a card keeps its proportions at any size. */
 
 .tile, .pop-poster, .dlg-poster { container-type: size; }
 
 .poster {
+  --u: min(calc(100cqh / 124), calc(100cqw / 200));
   position: absolute;
   inset: 0;
   overflow: hidden;
-  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: calc(12 * var(--u));
   font-family: var(--sans);
+  text-align: left;
   color: var(--black);
-  line-height: 1;
 }
-.poster * { margin: 0; }
+.poster.on-dark { color: #fff; }
+.poster > * { position: relative; margin: 0; }
 
-.p-cap {
-  font-weight: 700;
-  font-size: max(7px, 7.2cqh);
-  font-stretch: 115%;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
+/* trim the empty space fonts add, so margins measure from the letters themselves */
+.c-top, .c-title, .c-quote, .c-num { text-box: trim-both cap alphabetic; }
 
-/* Type stack */
-.p-stack {
-  background: var(--black);
-  color: #fff;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 5cqh 6cqw;
-}
-.p-stack .ln {
-  font-weight: 800;
-  font-stretch: 120%;
-  text-transform: uppercase;
-  font-size: var(--fs);
-  line-height: .9;
-  letter-spacing: -.01em;
-  white-space: nowrap;
-}
-.p-stack .ln:nth-child(2n) { color: transparent; -webkit-text-stroke: 1px #fff; }
-.p-stack .ln:nth-child(2) { transform: translateX(8%); }
-.p-stack .ln:nth-child(3) { transform: translateX(3%); }
-.p-stack .ln:nth-child(4) { transform: translateX(12%); }
-.p-stack .corner-dot {
-  position: absolute;
-  top: 7cqh; right: 6cqh;
-  width: 9cqh; height: 9cqh;
-  border-radius: 50%;
-}
-
-/* Flame bars */
-.p-flame, .p-chrome {
-  color: #fff;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 8cqh 6cqw;
-  background:
-    linear-gradient(to bottom, #000 0%, rgba(0,0,0,0) 32%, rgba(0,0,0,0) 62%, #000 100%),
-    linear-gradient(90deg, #000, var(--blue), var(--pink), var(--cream), var(--yellow), var(--orange), #000) 0 0 / 33.334% 100% repeat-x;
-}
-.p-flame .p-cap, .p-chrome .p-cap { color: var(--cream); }
-.p-flame .word, .p-chrome .word {
-  font-weight: 800;
-  font-stretch: 120%;
-  text-transform: uppercase;
-  font-size: var(--fs);
-  letter-spacing: -.01em;
-  line-height: .9;
-}
-
-/* Sticker pattern */
-.p-sticker {
-  background-color: #e4e5e9;
-  background-image: var(--stickers);
-  background-size: max(56px, 46cqh) auto;
-  display: grid;
-  place-items: center;
-}
-.p-sticker .pill-label {
-  font-weight: 800;
-  font-stretch: 115%;
-  font-size: max(9px, 10cqh);
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  background: #fff;
-  border: 2px solid var(--black);
-  border-radius: 999px;
-  padding: 4cqh 8cqh;
-  white-space: nowrap;
-  box-shadow: 0 2px 0 var(--black);
-}
-
-/* Event poster */
-.p-event {
-  display: flex;
-  flex-direction: column;
-  background: var(--bg-c, var(--red));
-}
-.p-event .bar {
-  background: var(--yellow);
-  color: var(--black);
+.c-top {
+  align-self: stretch;
   display: flex;
   justify-content: space-between;
-  padding: 4.5cqh 5cqw;
-}
-.p-event .lines {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 0 5cqw;
-}
-.p-event .ln {
-  font-weight: 700;
-  font-stretch: 118%;
-  text-transform: uppercase;
-  font-size: var(--fs);
-  line-height: .95;
-  letter-spacing: -.01em;
-  white-space: nowrap;
-}
-.p-event .ln:nth-child(odd) { color: var(--black); }
-.p-event .ln:nth-child(even) { color: #fff; }
-
-/* Brand block */
-.p-brand {
-  display: flex;
-  flex-direction: column;
-  background: var(--cream);
-}
-.p-brand .head {
-  flex: 0 0 60%;
-  background: var(--bg-c, var(--blue));
-  display: flex;
-  align-items: center;
-  padding: 0 5cqw;
-  overflow: hidden;
-}
-.p-brand .head .word {
-  font-weight: 800;
-  font-stretch: 120%;
-  text-transform: uppercase;
-  font-size: var(--fs);
-  color: #fff;
-  -webkit-text-stroke: 1.2px var(--black);
-  letter-spacing: -.02em;
-  line-height: .85;
-  white-space: nowrap;
-}
-.p-brand .foot-b {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2cqh;
-  padding: 0 5cqw;
-}
-.p-brand .serif-line {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: max(11px, 13cqh);
-  line-height: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Serif card */
-.p-serif {
-  background: var(--bg-c, var(--cream));
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 8cqh 7cqw 9cqh;
-}
-.p-serif .p-cap { color: var(--grey); }
-.p-serif .title {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: var(--fs);
-  line-height: .92;
-  letter-spacing: -.01em;
-}
-
-/* Big number */
-.p-num {
-  background: var(--bg-c, var(--blue));
-  color: #fff;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 7cqh 7cqw;
-}
-.p-num .num {
-  font-weight: 700;
+  font-size: calc(9 * var(--u));
+  font-weight: 600;
   font-stretch: 112%;
-  font-size: min(78cqh, 58cqw);
-  letter-spacing: -.06em;
-  line-height: .78;
-  margin-left: -.04em;
-}
-.p-num .p-cap { align-self: flex-end; }
-
-/* Ticket */
-.p-ticket {
-  background: var(--yellow);
-  padding: 6cqh;
-}
-.p-ticket .stub {
-  position: absolute;
-  inset: 7cqh;
-  border: 2px dashed var(--black);
-  border-radius: 6px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 7cqh 6cqw;
-}
-.p-ticket .t-title {
-  font-weight: 800;
-  font-stretch: 118%;
-  text-transform: uppercase;
-  font-size: var(--fs);
-  line-height: .92;
-  letter-spacing: -.01em;
-}
-.p-ticket .t-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  font-weight: 600;
-  font-stretch: 110%;
-  font-size: max(10px, 12cqh);
-}
-.p-ticket .t-meta b { font-size: max(14px, 22cqh); line-height: .8; }
-
-/* Capability tags */
-.p-tags {
-  background: var(--black);
-  display: flex;
-  flex-wrap: wrap;
-  align-content: center;
-  gap: 3cqh 1.6cqw;
-  padding: 6cqh 5cqw;
-}
-.p-tags .tag {
-  font-weight: 600;
-  font-stretch: 108%;
-  font-size: max(7.5px, 8.4cqh);
-  color: #fff;
-  border: 1px solid rgba(255,255,255,.75);
-  border-radius: 999px;
-  padding: 1.6cqh 3.4cqh;
+  letter-spacing: .01em;
+  line-height: 1;
   white-space: nowrap;
-  line-height: 1.1;
 }
-.p-tags .tag:nth-child(3n) { background: var(--yellow); border-color: var(--yellow); color: var(--black); }
+.c-top span { text-box: trim-both cap alphabetic; }
+.c-no { font-variant-numeric: tabular-nums; }
 
-/* Photo tile */
-.p-photo { background: var(--black); }
-.p-photo .ph-img, .gal-img {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-repeat: no-repeat;
+.c-title {
+  font-size: calc(23.6 * var(--u));
+  font-weight: 600;
+  font-stretch: 116%;
+  letter-spacing: -.02em;
+  line-height: .96;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
-.p-photo::after {
+.c-title span { display: block; }
+
+.c-quote {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: calc(30 * var(--u));
+  letter-spacing: -.01em;
+  line-height: .92;
+  max-width: calc(168 * var(--u));
+  text-wrap: balance;
+}
+
+.c-num {
+  font-size: calc(92 * var(--u));
+  font-weight: 500;
+  font-stretch: 108%;
+  letter-spacing: -.06em;
+  line-height: .8;
+  margin-left: calc(-4 * var(--u));   /* optical: lines the figure up with the label */
+  font-variant-numeric: lining-nums;
+}
+
+.c-mark { width: calc(140 * var(--u)); height: auto; display: block; }
+.c-logo { height: calc(30 * var(--u)); width: auto; display: block; }
+
+/* grounds */
+.poster > .c-photo, .poster > .c-flame { position: absolute; inset: 0; }
+.c-photo, .gal-img { background-size: cover; background-repeat: no-repeat; }
+.on-dark > .c-photo::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(0,0,0,.5), rgba(0,0,0,0) 45%);
-  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(0,0,0,.58), rgba(0,0,0,.34) 18%, rgba(0,0,0,0) 46%);
 }
-.ph-logo {
-  position: absolute;
-  left: 50%; top: 44%;
-  width: 52%;
-  transform: translate(-50%, -50%);
-  filter: drop-shadow(0 2px 10px rgba(0,0,0,.45));
-  pointer-events: none;
-  z-index: 1;
+.c-flame {
+  background:
+    linear-gradient(to bottom, rgba(0,0,0,.72), rgba(0,0,0,0) 36%, rgba(0,0,0,0) 44%, rgba(0,0,0,.8)),
+    linear-gradient(90deg, #000, var(--blue), var(--pink), var(--cream), var(--yellow), var(--orange), #000) 0 0 / 33.334% 100% repeat-x;
 }
-.p-photo .ph-chip {
-  position: absolute;
-  left: 6cqw; bottom: 8cqh;
-  z-index: 1;
-  padding: 3.2cqh 5.6cqh;
-  border-radius: 999px;
-  background: rgba(255,255,255,.92);
-  color: var(--black);
-  white-space: nowrap;
-}
+
+/* the project card's close button sits top right */
+.dlg-poster .c-no { display: none; }
 
 /* Project-card gallery */
 .gal { position: absolute; inset: 0; }
-.gal-img { opacity: 0; transition: opacity .45s ease; }
+.gal-img { position: absolute; inset: 0; opacity: 0; transition: opacity .45s ease; }
 .gal-img.is-on { opacity: 1; }
 .gal-thumbs {
   position: absolute;
@@ -553,17 +336,15 @@ button { font: inherit; color: inherit; }
 }
 .dlg-strip img { display: block; width: 100%; height: auto; }
 
-/* Logo card */
-.p-logo {
-  background: var(--cream);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 7cqh;
+.ph-logo {
+  position: absolute;
+  left: 50%; top: 44%;
+  width: 52%;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 2px 10px rgba(0,0,0,.45));
+  pointer-events: none;
+  z-index: 1;
 }
-.p-logo .mark { width: 44cqw; max-height: 50cqh; object-fit: contain; }
-.p-logo .p-cap { color: var(--navy); font-size: max(6.5px, 6cqh); letter-spacing: .16em; }
 
 /* ---------- Shared controls ---------- */
 
@@ -845,8 +626,6 @@ button { font: inherit; color: inherit; }
   transition: text-decoration-color .2s ease;
 }
 .now-icon { white-space: nowrap; }
-/* in the project card the close button sits top-right, so the poster's dot moves to the bottom */
-.dlg-poster .p-stack .corner-dot { top: auto; bottom: 7cqh; }
 .now-name:hover, .now-name:focus-visible { text-decoration-color: var(--gold); }
 .now-desc {
   margin: var(--s0) 0 0 auto;
@@ -949,10 +728,10 @@ button { font: inherit; color: inherit; }
 }
 .pop-poster {
   position: relative;
-  height: 120px;
+  aspect-ratio: 200 / 124;
   border-radius: var(--r2);
   overflow: hidden;
-  background: var(--black);
+  background: none;
 }
 .pop-label { margin: var(--s3) var(--s1) var(--s0); color: var(--grey); }
 .pop-title {

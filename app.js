@@ -102,54 +102,69 @@
     capabilities: { label: 'Capabilities', title: 'What we do', desc: 'Production, partnerships, programming, brand, experience and product design, venture development and narrative capture.' },
   };
 
-  /* ---------- The ribbon: 22 rows, one or two tiles each ---------- */
+  /* ---------- The ring: one card per tile ----------
+     Four kinds of card, all on the same grid (see "Cards" in styles.css):
+       title – caps, one entry per line     quote – serif italic
+       num   – one big figure               photo – picture, with a logo if it has one (light: dark label)
+     label sits top left; the venture number is added top right. */
 
   const V = (v, style, p = {}) => ({ kind: 'venture', v, style, ...p });
   const A = (type, style, p = {}) => ({ kind: 'about', type, style, ...p });
   const C = (style, p = {}) => ({ kind: 'contact', style, ...p });
 
-  const ROWS = [
-    // Ventures in order, 01 to 07, then the studio and contact tiles.
+  const CARDS = [
     // 01 · Harlem Fine Arts Show
-    [V(0, 'event', { bar: ['Harlem', 'Feb 2027'], lines: ['Harlem', 'Fine Arts', 'Show', 'Nº 19'], bg: 'red' })],
-    [V(0, 'serif', { label: 'HFAS19 theme', title: 'Art For Innovation', bg: 'pinkL' }), V(0, 'photo', { ph: 1, label: 'Feb 19–21, 2027' })],
-    [V(0, 'stack', { word: 'HFAS20', dot: 'red' })],
-    [V(0, 'num', { num: '19', label: 'Fine Arts Show', bg: 'orange' }), V(0, 'photo', { ph: 0, label: 'HFAS · Gallery talks' })],
+    V(0, 'title', { label: 'Fine art', title: ['Harlem', 'Fine Arts', 'Show'], bg: 'red' }),
+    V(0, 'quote', { label: 'HFAS19 theme', title: 'Art For Innovation', bg: 'pinkL' }),
+    V(0, 'title', { label: 'HFAS19', title: ['Feb 19–21', '2027'], bg: 'black' }),
+    V(0, 'num', { label: 'Fine Arts Show', num: '19', bg: 'orange' }),
+    V(0, 'photo', { label: 'Gallery talks', ph: 0 }),
+    V(0, 'title', { label: 'Fine Arts Show', title: ['HFAS20'], bg: 'yellow' }),
     // 02 · Diving Horse
-    [V(1, 'flame', { label: 'Music & Arts · AC', word: 'Diving Horse' })],
-    [V(1, 'photo', { ph: 0, label: 'Diving Horse · App' }), V(1, 'serif', { label: 'Festival · 2028', title: 'Diving Horse', bg: 'pinkL' })],
+    V(1, 'title', { label: 'Music & arts', title: ['Diving', 'Horse'], bg: 'black', art: 'flame' }),
+    V(1, 'photo', { label: 'Festival app', ph: 0 }),
+    V(1, 'title', { label: 'Festival 2028', title: ['Atlantic', 'City'], bg: 'pink' }),
     // 03 · Send It On
-    [V(2, 'stack', { word: 'Send it on', dot: 'yellow' })],
-    [V(2, 'brand', { word: 'Mural', bg: 'red', label: 'Send It On · Richmond', line: 'A permanent mural, in development' })],
-    [V(2, 'sticker', { pill: 'Send It On' }), A('numbers', 'num', { stat: 0, bg: 'blue' })],
+    V(2, 'title', { label: 'Public art', title: ['Send', 'It On'], bg: 'black' }),
+    V(2, 'title', { label: 'Richmond, VA', title: ['Mural'], bg: 'red' }),
+    V(2, 'quote', { label: 'Send It On', title: 'A permanent mural, in development', bg: 'cream' }),
+    A('numbers', 'num', { label: 'Ventures', stat: 0, bg: 'blue' }),
     // 04 · Prima DC
-    [V(3, 'photo', { ph: 0, label: 'Lounge · Washington, D.C.' })],
-    [V(3, 'photo', { ph: 1, label: 'Prima · Cocktails' }), A('process', 'serif', { label: 'Process', title: 'Listen first.', bg: 'limeL' })],
+    V(3, 'photo', { label: 'Lounge', ph: 0 }),
+    V(3, 'photo', { label: 'Cocktails', ph: 1 }),
+    A('process', 'quote', { label: 'Process', title: 'Listen first.', bg: 'limeL' }),
     // 05 · Silvertone Design Co.
-    [V(4, 'brand', { word: 'Silvertone', bg: 'blue', label: 'Silvertone Design Co. · RVA', line: 'Design for digital products' })],
-    [V(4, 'serif', { label: 'Studio · Richmond', title: 'The solution is always there.', bg: 'blueL' }), V(4, 'photo', { ph: 0, label: 'Silvertone · Product design' })],
+    V(4, 'title', { label: 'Design studio', title: ['Silvertone'], bg: 'blue' }),
+    V(4, 'quote', { label: 'Silvertone', title: 'The solution is always there.', bg: 'blueL' }),
+    V(4, 'photo', { label: 'Product design', ph: 0 }),
     // 06 · Earthie
-    [V(5, 'brand', { word: 'Earthie', bg: 'green', label: 'Earthie · Drink brand', line: 'Coming soon' })],
-    [V(5, 'photo', { ph: 0, label: 'Earthie · Coming soon' })],
+    V(5, 'title', { label: 'Drink brand', title: ['Earthie'], bg: 'green' }),
+    V(5, 'photo', { label: 'Coming soon', ph: 0, light: true }),
     // 07 · The Coursey Foundation
-    [V(6, 'stack', { word: 'Coursey', dot: 'lime' })],
-    [V(6, 'ticket', { title: 'Coursey Benefit' }), A('numbers', 'num', { stat: 1, bg: 'red' })],
-    [V(6, 'event', { bar: ['Atlantic City', 'Nonprofit'], lines: ['Ernest D.', 'Coursey', 'Sr.', 'Legacy'], bg: 'green' })],
+    V(6, 'title', { label: 'Nonprofit', title: ['Coursey'], bg: 'black' }),
+    V(6, 'title', { label: 'Coursey', title: ['Benefit'], bg: 'yellow' }),
+    A('numbers', 'num', { label: 'Cities', stat: 1, bg: 'red' }),
+    V(6, 'title', { label: 'Legacy', title: ['Ernest D.', 'Coursey', 'Sr.'], bg: 'green' }),
     // Studio and contact
-    [A('about', 'serif', { label: 'Meridian Capital Ventures', title: 'We produce culture that lasts.', bg: 'cream' })],
-    [A('about', 'logo'), C('ticket', { title: 'Let’s talk', no: 'Nº 000' })],
-    [A('capabilities', 'tags')],
-    [C('brand', { word: 'Let’s talk', bg: 'orange', label: 'Have a property worth building?', line: 'Write to us.' })],
+    A('about', 'quote', { label: 'Meridian', title: 'We produce culture that lasts.', bg: 'cream' }),
+    A('about', 'logo', { label: 'About', bg: 'card' }),
+    C('title', { label: 'Contact', title: ['Write', 'to us'], bg: 'yellow' }),
+    A('capabilities', 'title', { label: 'Capabilities', title: ['What', 'we do'], bg: 'black' }),
+    C('title', { label: 'Partners', title: ['Let’s talk'], bg: 'orange' }),
   ];
 
-  const N = ROWS.length;                 // 22
-  const STEP = 360 / N;                  // degrees per row
-  const ROW_H = 124, GAP = 22;   // the gap holds each tile's code label
-  const RADIUS = (N * (ROW_H + GAP)) / (2 * Math.PI); // ≈ 455px
+  // Every card stands on edge, fanned around a level circle.
+  const N = CARDS.length;
+  const STEP = 360 / N;                  // degrees per card
+  const RADIUS = 420;                    // to the middle of a card; its size is .row in styles.css
+  const EYE = 1300;                      // eye distance; scale() leaves depth alone, so it suits every screen
 
   const CALM = 7;        // deg/s
   const INTRO = 160;     // deg/s
   const HOVER = 0.5;     // deg/s, almost a stop
+
+  // How far the view follows the cursor, from the middle of the screen to an edge.
+  const LOOK = { pitch: 6, yaw: 5, shift: .06 };   // degrees, degrees, share of screen width
 
   /* ---------- Helpers ---------- */
 
@@ -159,134 +174,30 @@
   const mailto = `mailto:${EMAIL}`;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const phoneMQ = matchMedia('(max-width: 700px)');
-  const narrowMQ = matchMedia('(max-width: 1100px)');
   const col = c => `var(--${c})`;
 
-  // Font size that fits a word of `len` characters across the poster width.
-  const fit = (len, maxCqh, ratio = .72, widthCqw = 88) =>
-    `min(${maxCqh}cqh, ${(widthCqw / (Math.max(len, 1) * ratio)).toFixed(2)}cqw)`;
+  /* ---------- Card markup ---------- */
 
-  /* ---------- A pebble path (unit size), used for outlines ---------- */
-
-  const PEBBLE = 'M0.06,-1 C0.62,-0.98 1.02,-0.52 1,0.06 C0.98,0.62 0.58,0.98 -0.02,0.96 C-0.64,0.94 -1.02,0.56 -0.98,-0.04 C-0.94,-0.6 -0.5,-1.02 0.06,-1 Z';
-
-  // Embossed pebble pattern for "sticker" tiles.
-  const pebbleUses = [[32, 34, 22, 19, -14], [86, 26, 12, 10, 0], [84, 80, 26, 22, 18], [28, 92, 10, 9, 0]]
-    .map(([x, y, sx, sy, r]) => `<path d="${PEBBLE}" transform="translate(${x} ${y}) rotate(${r}) scale(${sx} ${sy})" vector-effect="non-scaling-stroke"/>`).join('');
-  const PATTERN = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><g fill="none" stroke-width="2">
-    <g stroke="rgba(0,0,0,.16)" transform="translate(1 1.4)">${pebbleUses}</g>
-    <g stroke="rgba(255,255,255,.95)">${pebbleUses}</g></g></svg>`;
-  document.documentElement.style.setProperty('--pebbles', `url("data:image/svg+xml,${encodeURIComponent(PATTERN)}")`);
-
-  // Small graphic stickers (compass, brush, note, ticket, mic, star), one tile repeated.
-  const STICKERS = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 120">
-    <g stroke="#0d0d0d" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
-      <ellipse cx="32" cy="30" rx="15" ry="11" fill="#3fd13f" stroke="none" transform="rotate(-20 32 30)"/>
-      <circle cx="26" cy="26" r="15" fill="#fff"/>
-      <path d="M26 14 L30 26 L26 38 L22 26 Z" fill="#ff3b1f"/>
-      <circle cx="26" cy="26" r="2" fill="#0d0d0d" stroke="none"/>
-      <g transform="rotate(35 86 26)">
-        <rect x="83" y="14" width="6" height="22" rx="2" fill="#ffe23a"/>
-        <rect x="82" y="34" width="8" height="5" fill="#bfc3cc"/>
-        <path d="M82 39 h8 l-1 9 q-3 4 -6 0 Z" fill="#2d5bff"/>
-      </g>
-      <path d="M140 14 v20" fill="none"/>
-      <path d="M140 14 q10 2 12 10" fill="none"/>
-      <ellipse cx="135" cy="35" rx="6" ry="4.5" fill="#0d0d0d" transform="rotate(-20 135 35)"/>
-      <g transform="rotate(-12 28 86)">
-        <path d="M10 76 h36 v6 a4 4 0 0 0 0 8 v6 h-36 v-6 a4 4 0 0 0 0 -8 Z" fill="#ffe23a"/>
-        <path d="M34 77 v18" stroke-dasharray="2 3" fill="none"/>
-      </g>
-      <rect x="78" y="72" width="12" height="18" rx="6" fill="#ff8fc8"/>
-      <path d="M73 84 q0 11 11 11 q11 0 11 -11 M84 95 v7 M78 102 h12" fill="none"/>
-      <path d="M140 72 l4.8 9.7 10.7 1.6 -7.7 7.5 1.8 10.6 -9.6 -5 -9.6 5 1.8 -10.6 -7.7 -7.5 10.7 -1.6 Z" fill="#ff6a1f"/>
-    </g></svg>`;
-  document.documentElement.style.setProperty('--stickers', `url("data:image/svg+xml,${encodeURIComponent(STICKERS)}")`);
-
-  const orbitSVG = () => `<svg class="orbit-svg" viewBox="-1.6 -1.3 3.2 2.6" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    ${[1.45, 1.12, 0.82].map(s => `
-      <path d="${PEBBLE}" transform="translate(.37 .115) rotate(-18) scale(${s} ${s * .82})" class="o-dark"/>
-      <path d="${PEBBLE}" transform="translate(.35 .095) rotate(-18) scale(${s} ${s * .82})" class="o-light"/>`).join('')}
-  </svg>`;
-
-  /* ---------- Poster markup ---------- */
+  const DARK = ['black', 'blue'];   // grounds that take white type; the rest take black
 
   function poster(t) {
-    const cap = s => `<p class="p-cap">${esc(s)}</p>`;
-    switch (t.style) {
-      case 'stack': {
-        const w = esc(t.word);
-        return `<div class="poster p-stack" style="--fs:${fit(t.word.length, 22, .74, 84)}">
-          ${[0, 1, 2, 3].map(() => `<p class="ln">${w}</p>`).join('')}
-          <span class="corner-dot" style="background:${col(t.dot || 'red')}"></span></div>`;
-      }
-      case 'flame':
-      case 'chrome':
-        return `<div class="poster p-${t.style}" style="--fs:${fit(t.word.length, 30, .74, 88)}">
-          ${cap(t.label)}<p class="word">${esc(t.word)}</p></div>`;
-      case 'sticker':
-        return `<div class="poster p-sticker"><span class="pill-label">${esc(t.pill)}</span></div>`;
-      case 'event': {
-        const longest = Math.max(...t.lines.map(l => l.length));
-        return `<div class="poster p-event" style="--bg-c:${col(t.bg)};--fs:${fit(longest, 17, .7, 90)}">
-          <div class="bar">${cap(t.bar[0])}${cap(t.bar[1])}</div>
-          <div class="lines">${t.lines.map(l => `<p class="ln">${esc(l)}</p>`).join('')}</div></div>`;
-      }
-      case 'brand':
-        return `<div class="poster p-brand">
-          <div class="head" style="--bg-c:${col(t.bg)};--fs:${fit(t.word.length, 44, .74, 90)}"><p class="word">${esc(t.word)}</p></div>
-          <div class="foot-b">${cap(t.label)}<p class="serif-line">${esc(t.line)}</p></div></div>`;
-      case 'serif': {
-        const words = t.title.split(/\s+/);
-        const longest = Math.max(...words.map(w => w.length));
-        const lines = t.title.length > 14 ? 2 : 1;
-        const fs = `min(${lines === 2 ? 25 : 34}cqh, ${(86 / (longest * .42)).toFixed(2)}cqw, ${(86 * lines / (t.title.length * .42)).toFixed(2)}cqw)`;
-        return `<div class="poster p-serif" style="--bg-c:${col(t.bg)};--fs:${fs}">
-          ${cap(t.label)}<p class="title">${esc(t.title)}</p></div>`;
-      }
-      case 'num': {
-        const num = t.num ?? pad2(STATS[t.stat].n);
-        const label = t.label ?? STATS[t.stat].label;
-        return `<div class="poster p-num" style="--bg-c:${col(t.bg)}">
-          <p class="num">${esc(num)}</p>${cap(label)}</div>`;
-      }
-      case 'ticket': {
-        const no = t.no ?? `Nº 0${VENTURES[t.v].no}`;
-        return `<div class="poster p-ticket"><div class="stub" style="--fs:${fit(Math.max(...t.title.split(' ').map(w => w.length)), 20, .72, 80)}">
-          <p class="t-title">${esc(t.title)}</p>
-          <p class="t-meta"><span>${esc(no)}</span><b aria-hidden="true">↗</b></p></div></div>`;
-      }
-      case 'tags':
-        return `<div class="poster p-tags">${CAPABILITIES.map(c => `<span class="tag">${esc(c)}</span>`).join('')}</div>`;
-      case 'pebble':
-        return `<div class="poster p-pebble">
-          <span class="chrome-blob" aria-hidden="true"></span>
-          ${cap(t.label)}<p class="name">${esc(t.name)}</p></div>`;
-      case 'orbit':
-        return `<div class="poster p-orbit">${orbitSVG()}
-          <span class="anno a1">(S${VENTURES[t.v].no})</span><span class="anno a2">&lt;HERE&gt;</span>
-          <p class="word">${esc(t.word)}</p>${cap(t.note)}</div>`;
-      case 'photo': {
-        const ph = VENTURES[t.v].photos[t.ph || 0];
-        return `<div class="poster p-photo">
-          <span class="ph-img" style="background-image:url('assets/photos/${ph.src}');background-position:${ph.pos || '50% 50%'}"></span>
-          ${ph.logo ? `<img class="ph-logo" src="assets/photos/${ph.logo}" alt="">` : ''}
-          <p class="p-cap ph-chip">${esc(t.label)}</p></div>`;
-      }
-      case 'logo':
-        return `<div class="poster p-logo">
-          <img src="assets/logo-mark.png" alt="" class="mark">
-          ${cap('Meridian Capital Ventures')}</div>`;
-    }
-    return '<div class="poster"></div>';
+    const photo = t.style === 'photo' ? VENTURES[t.v].photos[t.ph] : null;
+    const no = t.kind === 'venture' ? VENTURES[t.v].no : 'MCV';
+    const lines = a => a.map(l => `<span>${esc(l)}</span>`).join('');
+    let body = '';
+    if (t.style === 'num') body = `<p class="c-num">${esc(t.num ?? pad2(STATS[t.stat].n))}</p>`;
+    else if (t.style === 'quote') body = `<p class="c-quote">${esc(t.title)}</p>`;
+    else if (t.style === 'logo') body = '<img class="c-mark" src="assets/logo-wordmark.png" alt="">';
+    else if (t.title) body = `<p class="c-title">${lines(t.title)}</p>`;
+    else if (photo?.logo) body = `<img class="c-logo" src="assets/photos/${photo.logo}" alt="">`;
+    const ground = photo
+      ? `<span class="c-photo" style="background-image:url('assets/photos/${photo.src}');background-position:${photo.pos || '50% 50%'}"></span>`
+      : t.art ? `<span class="c-${t.art}"></span>` : '';
+    return `<div class="poster${(photo && !t.light) || DARK.includes(t.bg) ? ' on-dark' : ''}" style="background-color:${photo ? 'transparent' : col(t.bg)}">
+      ${ground}<p class="c-top"><span>${esc(t.label)}</span><span class="c-no">${no}</span></p>${body}</div>`;
   }
 
   /* ---------- Tile meaning ---------- */
-
-  // Short code shown above each tile, e.g. "01 HFAS".
-  const ABOUT_CODES = { about: 'MCV About', numbers: 'MCV Numbers', process: 'MCV Process', capabilities: 'MCV What we do' };
-  const tileCode = t => t.kind === 'venture' ? `${VENTURES[t.v].no} ${VENTURES[t.v].code}`
-    : t.kind === 'contact' ? 'MCV Contact' : ABOUT_CODES[t.type];
 
   function info(t) {
     if (t.kind === 'venture') {
@@ -314,27 +225,24 @@
   const ring = $('#ring');
   const tiles = [];
   const rows = [];
+  stage.style.perspective = `${EYE}px`;
 
-  ROWS.forEach((r, i) => {
+  CARDS.forEach((t, i) => {
     const row = document.createElement('div');
     row.className = 'row';
-    // Positive angle places the next row just above the front,
-    // so ventures pass the front in order as the ring turns down.
-    row.style.transform = `rotateX(${(i * STEP).toFixed(4)}deg) translateZ(${RADIUS.toFixed(2)}px)`;
-    r.forEach(t => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'tile';
-      const m = info(t);
-      b.setAttribute('aria-label', `${m.label}: ${m.title}. ${m.desc}`);
-      b.dataset.code = tileCode(t);
-      b.innerHTML = poster(t);
-      b.dataset.idx = tiles.length;
-      tiles.push({ el: b, t, row: i });
-      row.appendChild(b);
-    });
+    const deg = i * STEP;
+    row.style.transform = `rotateY(${deg}deg) translateZ(${RADIUS}px) rotateY(90deg)`;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tile';
+    const m = info(t);
+    b.setAttribute('aria-label', `${m.label}: ${m.title}. ${m.desc}`);
+    b.innerHTML = poster(t);
+    b.dataset.idx = i;
+    tiles.push({ el: b, t });
+    row.appendChild(b);
     ring.appendChild(row);
-    rows.push(row);
+    rows.push({ el: row, deg });
   });
 
   /* ---------- Frame content ---------- */
@@ -385,11 +293,12 @@
 
   let scale = .5;
   let pxPerDeg = 1;
+  let tiltX = 20;
 
   function measure() {
     let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
     for (const row of rows) {
-      const q = row.getBoundingClientRect();
+      const q = row.el.getBoundingClientRect();
       if (q.width === 0) continue;
       l = Math.min(l, q.left); t = Math.min(t, q.top);
       r = Math.max(r, q.right); b = Math.max(b, q.bottom);
@@ -400,29 +309,25 @@
   function layout() {
     const W = innerWidth, H = innerHeight;
     const phone = phoneMQ.matches;
-    const tilt = phone ? 'rotateZ(-6deg) rotateY(20deg)' : 'rotateZ(-10deg) rotateY(32deg)';
-    const untilt = phone ? 'rotateY(-20deg) rotateZ(6deg)' : 'rotateY(-32deg) rotateZ(10deg)';
-    const cy = phone ? 53 : 50;
-    const maxH = (phone ? .5 : .74) * H;
-    const maxW = (phone ? .92 : narrowMQ.matches ? .5 : .4) * W;
+    // Seen a little from above, so the far side shows over the near rim.
+    // The ring itself stays level: no sideways lean.
+    tiltX = phone ? 30 : 25;
+    const tilt = `rotateX(${-tiltX}deg)`;
+    const cy = phone ? 46 : 42;
+    const maxH = (phone ? .44 : .57) * H;
+    const maxW = (phone ? 1.3 : .63) * W;   // on phones the ring runs off both sides
 
     stage.style.setProperty('--cy', `${cy}%`);
-    loop.style.setProperty('--untilt', untilt);
-    for (let k = 0; k < 3; k++) {
-      loop.style.transform = `scale(${scale}) ${tilt}`;
+    stage.style.perspectiveOrigin = '';
+    const place = () => { loop.style.transform = `scale(${scale}) ${tilt}`; };
+    for (let k = 0; k < 4; k++) {
+      place();
       const m = measure();
       if (!isFinite(m.w) || m.w <= 0) break;
       const f = Math.min(maxH / m.h, maxW / m.w);
       scale = Math.max(.12, Math.min(2, scale * f));
     }
-    loop.style.transform = `scale(${scale}) ${tilt}`;
-    const m = measure();
-    const cx = (m.l + m.r) / 2, cyPx = (m.t + m.b) / 2;
-
-    const padPx = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pad')) || 24;
-    const side = Math.max(180, Math.min(m.l, W - m.r) - padPx - 12);
-    document.documentElement.style.setProperty('--side-w', `${phone ? W : side}px`);
-
+    place();
     pxPerDeg = (2 * Math.PI * RADIUS * scale) / 360;
   }
 
@@ -431,9 +336,10 @@
   let angle = 0;
   let vel = reduceMotion.matches ? 0 : INTRO;
   let snapTo = null, snapUntil = 0;
-  let dragging = false, pointerDown = false, downY = 0, downX = 0, lastY = 0, lastT = 0, throwV = 0;
+  let dragging = false, pointerDown = false, downY = 0, downX = 0, lastX = 0, lastT = 0, throwV = 0;
   let pointerType = 'mouse';
   const mouse = { x: -1, y: -1, inside: false };
+  const look = { x: 0, y: 0 };   // eased cursor position, -1 to 1 from the middle
   let hovered = null;
   let focusedTile = null;
   let dialogOpen = false;
@@ -441,8 +347,8 @@
 
   const calm = () => (reduceMotion.matches ? 0 : CALM);
   const norm = a => ((a % 360) + 540) % 360 - 180;
-  const frontRow = () => ((Math.round(-angle / STEP) % N) + N) % N;
-  const angleForRow = i => angle + norm(-i * STEP - angle);
+  const frontCard = () => ((Math.round(-angle / STEP) % N) + N) % N;
+  const angleForCard = i => angle + norm(-i * STEP - angle);
 
   /* ---------- Frame loop ---------- */
 
@@ -454,7 +360,7 @@
     if (snapTo !== null) {
       angle += (snapTo - angle) * (1 - Math.exp(-dt * 9));
       vel = 0;
-      if (!focusedTile && now > snapUntil) snapTo = null;
+      if (!focusedTile && now > snapUntil && Math.abs(snapTo - angle) < .5) snapTo = null;
     } else if (!dragging) {
       let target = calm();
       if (hovered) target = reduceMotion.matches ? 0 : HOVER;
@@ -464,12 +370,29 @@
       angle -= vel * dt;
     }
 
-    ring.style.transform = `rotateX(${angle.toFixed(3)}deg)`;
+    // The view follows the cursor: up looks further over the ring, down looks
+    // flatter across it, and sideways the near cards drift toward the cursor.
+    const follow = mouse.inside && pointerType === 'mouse' && !reduceMotion.matches;
+    if (!dialogOpen) {
+      const ease = 1 - Math.exp(-dt * 3.2);
+      look.x += ((follow ? mouse.x / innerWidth * 2 - 1 : 0) - look.x) * ease;
+      look.y += ((follow ? mouse.y / innerHeight * 2 - 1 : 0) - look.y) * ease;
+    }
+    const pitch = tiltX - look.y * LOOK.pitch;
+    const turn = angle + look.x * LOOK.yaw;
+    const eyeX = -look.x * LOOK.shift * innerWidth;
+    loop.style.transform = `scale(${scale}) rotateX(${(-pitch).toFixed(3)}deg)`;
+    stage.style.perspectiveOrigin = `calc(50% + ${eyeX.toFixed(1)}px) var(--cy, 50%)`;
+    ring.style.transform = `rotateY(${turn.toFixed(3)}deg)`;
 
-    for (let i = 0; i < N; i++) {
-      const c = Math.cos((angle + i * STEP) * Math.PI / 180);
-      const bright = c > 0 ? .8 + .2 * c : .74 + .06 * (1 + c);
-      rows[i].style.setProperty('--dim', (1 - bright).toFixed(3));
+    const eyeZ = EYE * Math.cos(pitch * Math.PI / 180);
+    for (const { el, deg } of rows) {
+      const rad = (turn + deg) * Math.PI / 180;
+      const c = Math.cos(rad);
+      const bright = c > 0 ? .86 + .14 * c : .78 + .08 * (1 + c);
+      el.style.setProperty('--dim', (1 - bright).toFixed(3));
+      // seen from behind: flip the art so it still reads
+      el.classList.toggle('is-inside', Math.sin(rad) * eyeZ > c * eyeX / scale);
     }
 
     if (pointerType === 'mouse' && mouse.inside && !dragging && !dialogOpen) {
@@ -489,8 +412,8 @@
   let swapTimer = 0;
 
   function updateNow() {
-    const vt = ROWS[frontRow()].find(t => t.kind === 'venture');
-    if (!vt || vt.v === frontVenture) return;
+    const vt = CARDS[frontCard()];
+    if (vt.kind !== 'venture' || vt.v === frontVenture) return;
     frontVenture = vt.v;
     track.querySelectorAll('button').forEach((b, i) => b.classList.toggle('is-on', i === vt.v));
     const v = VENTURES[vt.v];
@@ -518,8 +441,9 @@
     const b = e.target.closest('button[data-v]');
     if (!b) return;
     const vi = Number(b.dataset.v);
-    const r = ROWS.findIndex(row => row.some(t => t.kind === 'venture' && t.v === vi));
-    snapTo = angleForRow(r);
+    // Bring the middle of the venture's run of cards to the front.
+    const own = [...CARDS.keys()].filter(i => CARDS[i].kind === 'venture' && CARDS[i].v === vi);
+    snapTo = angleForCard((own[0] + own[own.length - 1]) / 2);
     snapUntil = performance.now() + 2500;
   });
 
@@ -572,8 +496,8 @@
     pointerType = e.pointerType;
     pointerDown = true;
     dragging = false;
-    downX = e.clientX;
-    downY = lastY = e.clientY;
+    downX = lastX = e.clientX;
+    downY = e.clientY;
     lastT = performance.now();
     throwV = 0;
     snapTo = null;
@@ -585,7 +509,7 @@
     if (hovered) placePop();
 
     if (!pointerDown) return;
-    const dy = e.clientY - lastY;
+    const dx = e.clientX - lastX;
     if (!dragging && Math.hypot(e.clientX - downX, e.clientY - downY) > 6) {
       dragging = true;
       stage.classList.add('is-dragging');
@@ -594,13 +518,13 @@
     }
     if (dragging) {
       const now = performance.now();
-      const dDeg = dy / pxPerDeg;
+      const dDeg = -dx / pxPerDeg;   // the near side follows the pointer
       angle -= dDeg;
       const dt = Math.max(1, now - lastT) / 1000;
       throwV = throwV * .6 + (dDeg / dt) * .4;
       lastT = now;
     }
-    lastY = e.clientY;
+    lastX = e.clientX;
   });
 
   function endPointer(e, cancelled) {
@@ -819,7 +743,8 @@
     if (!tileEl) return;
     if (!tileEl.matches(':focus-visible')) { tileEl.blur(); return; }
     focusedTile = tileEl;
-    snapTo = angleForRow(tiles[tileEl.dataset.idx].row);
+    // a fanned card is edge-on at the very front, so hold it a little to the left
+    snapTo = angleForCard(Number(tileEl.dataset.idx)) - 34;
   });
   ring.addEventListener('focusout', e => {
     if (e.target === focusedTile) {
@@ -830,15 +755,15 @@
 
   window.addEventListener('keydown', e => {
     if (dialogOpen) return;
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const dir = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!dir) return;
     e.preventDefault();
-    const dir = e.key === 'ArrowDown' ? 1 : -1;
     if (focusedTile) {
-      const r = (tiles[focusedTile.dataset.idx].row + dir + N) % N;
-      rows[r].querySelector('.tile').focus({ preventScroll: true });
+      const c = (Number(focusedTile.dataset.idx) + dir + N) % N;
+      rows[c].el.querySelector('.tile').focus({ preventScroll: true });
       return;
     }
-    const base = snapTo ?? angleForRow(frontRow());
+    const base = snapTo ?? angleForCard(frontCard());
     snapTo = base - dir * STEP;
     snapUntil = performance.now() + 2500;
   });
