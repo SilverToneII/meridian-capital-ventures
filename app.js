@@ -99,7 +99,7 @@
     about:        { label: 'About', title: 'We build culture that lasts', desc: 'Venture development and production for culture’s defining properties.' },
     numbers:      { label: 'Numbers', title: statLine, desc: `${CITIES.join(', ')}.` },
     process:      { label: 'Process', title: 'Listen first.', desc: 'Build the partnership around what the property needs. Produce it. Then stay for the next one.' },
-    capabilities: { label: 'Capabilities', title: 'What we do', desc: 'Production, partnerships, programming, brand, experience and product design, venture development and narrative capture.' },
+    capabilities: { label: 'Services', title: 'What we do', desc: 'Brand, product, production and partnerships for startups. Open our services.' },
   };
 
   /* ---------- The ring: one card per tile ----------
@@ -565,6 +565,7 @@
   // Any tile, by mouse, touch or keyboard: select it and grow it into its project card.
   function activate(tileEl) {
     const t = tiles[tileEl.dataset.idx].t;
+    if (t.type === 'capabilities') { openWin('services', tileEl); return; }
     if (t.kind === 'contact') openTalk(tileEl);
     else openTileDialog(t, tileEl, tileEl);
   }
@@ -594,7 +595,7 @@
     go.onclick = null;
     if (t.kind === 'about') {
       go.href = '#about';
-      go.onclick = ev => { ev.preventDefault(); tileDlg.close(); openDialog($('#aboutDialog'), opener); };
+      go.onclick = ev => { ev.preventDefault(); tileDlg.close(); openWin('about', opener); };
     } else if (!m.href) {
       // no public page yet: ask about it in the Let's talk card
       go.href = mailto;
@@ -622,7 +623,7 @@
     $('#talkEmail').href = `${mailto}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\r\n\r\n') + '\r\n')}`;
     $('#talkText').textContent = about ? `Ask us about ${about}.` : 'Have a property worth building? Tell us about it.';
     resetCopy();
-    openDialog($('#talkDialog'), opener);
+    openWin('talk', opener, true);
   }
   function resetCopy() {
     clearTimeout(copyTimer);
@@ -716,6 +717,331 @@
     selectedEl = null;
   });
 
+
+  /* ---------- The window: one dialog, four tabs ----------
+     Ventures, Services, About and Let's talk share one window. Each tab has its
+     own address (#ventures, #services, #about, #talk) so a link can open it.
+     It opens by drawing its outline with one line, then filling in. */
+
+  const winDlg = $('#win');
+  const TAU = Math.PI * 2;
+  const TABS = ['ventures', 'services', 'about', 'talk'];
+  const tabBtns = [...winDlg.querySelectorAll('.tab')];
+  const tabPill = winDlg.querySelector('.tab-pill');
+  const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/+';
+  let winTab = 'ventures';
+  let winClosing = false;
+
+  // words resolve out of random letters, like a signal coming in
+  function decode(el, text, dur = 480) {
+    if (!el) return;
+    const nodes = [];
+    if (text != null) { el.textContent = text; }
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) nodes.push(walk.currentNode);
+    nodes.forEach(n => { if (text != null || n._orig == null) n._orig = n.textContent; });
+    if (reduceMotion.matches) return;
+    const total = nodes.reduce((a, n) => a + n._orig.length, 0) || 1;
+    const t0 = performance.now();
+    cancelAnimationFrame(el._raf);
+    (function frame(now) {
+      const p = Math.min(1, (now - t0) / dur);
+      let k = 0;
+      nodes.forEach(n => {
+        n.textContent = [...n._orig].map(ch => ((k++ / total) < p * 1.2 - .2 || /\s/.test(ch)) ? ch : GLYPHS[Math.random() * GLYPHS.length | 0]).join('');
+      });
+      if (p < 1) el._raf = requestAnimationFrame(frame);
+      else nodes.forEach(n => { n.textContent = n._orig; });
+    })(t0);
+  }
+
+  function placePill() {
+    const t = tabBtns.find(b => b.dataset.tab === winTab);
+    tabPill.style.left = t.offsetLeft + 'px';
+    tabPill.style.width = t.offsetWidth + 'px';
+  }
+  function showTab(name, quiet) {
+    if (!TABS.includes(name)) name = 'ventures';
+    winTab = name;
+    tabBtns.forEach(b => {
+      const on = b.dataset.tab === name;
+      b.setAttribute('aria-selected', on);
+      b.tabIndex = on ? 0 : -1;
+    });
+    winDlg.querySelectorAll('.panel').forEach(p => { p.hidden = p.dataset.panel !== name; });
+    placePill();
+    $('#winBody').scrollTop = 0;
+    if (winDlg.open) history.replaceState(null, '', '#' + name);
+    if (!quiet) decode(winDlg.querySelector(`.panel[data-panel="${name}"] .p-title`));
+  }
+  tabBtns.forEach((b, i) => {
+    b.addEventListener('click', () => showTab(b.dataset.tab));
+    b.addEventListener('keydown', e => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      const n = tabBtns[(i + d + tabBtns.length) % tabBtns.length];
+      n.focus(); showTab(n.dataset.tab);
+    });
+  });
+  winDlg.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); showTab(a.dataset.go); }));
+
+  // Services: an email with the questions we ask every startup, and the booking page
+  const svcQuestions = ['Your name:', 'Company:', 'Stage (idea, pre-seed, seed, later):', 'What you need help with:', 'Timeline:', 'Best way to reach you:'];
+  $('#svcEmail').href = `${mailto}?subject=${encodeURIComponent('Services inquiry: Meridian Capital Ventures')}&body=${encodeURIComponent(svcQuestions.join('\r\n\r\n') + '\r\n')}`;
+  if (/^https:\/\//.test(BOOKING_URL)) $('#svcBook').href = BOOKING_URL; else $('#svcBook').hidden = true;
+
+  function traceRect() {
+    const b = winDlg.getBoundingClientRect(), tr = $('#winTrace');
+    const rad = parseFloat(getComputedStyle(winDlg).borderTopLeftRadius) || 0;
+    Object.entries({ x: .5, y: .5, width: Math.max(0, b.width - 1), height: Math.max(0, b.height - 1), rx: rad }).forEach(([k, v]) => tr.setAttribute(k, v));
+    return tr;
+  }
+
+  function openWin(tab, opener, keepTalk) {
+    if (!TABS.includes(tab)) tab = 'ventures';
+    if (winDlg.open && !winClosing) { showTab(tab); return; }
+    if (!keepTalk) resetTalkDefaults();   // only openTalk() sets a specific question
+    showTab(tab, true);
+    winClosing = false;
+    openDialog(winDlg, opener);
+    history.replaceState(null, '', '#' + tab);
+    placePill();
+    tabBtns.find(b => b.dataset.tab === winTab).focus({ preventScroll: true });
+    if (reduceMotion.matches || !winDlg.animate) return;
+    // draw the outline, then fill the window in
+    winDlg.classList.add('tracing');
+    const tr = traceRect();
+    tr.animate([{ strokeDashoffset: 1, opacity: 1 }, { strokeDashoffset: 0, opacity: 1, offset: .7 }, { strokeDashoffset: 0, opacity: 0 }],
+      { duration: 900, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' });
+    setTimeout(() => {
+      winDlg.classList.remove('tracing');
+      placePill();
+      decode(winDlg.querySelector(`.panel[data-panel="${winTab}"] .p-title`));
+    }, 560);
+  }
+  function closeWin() {
+    if (!winDlg.open || winClosing) return;
+    if (reduceMotion.matches || !winDlg.animate) { winDlg.close(); return; }
+    winClosing = true;
+    winDlg.classList.add('tracing');
+    const tr = traceRect();
+    tr.animate([{ strokeDashoffset: 0, opacity: 1 }, { strokeDashoffset: -1, opacity: 0 }],
+      { duration: 480, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' });
+    setTimeout(() => { if (winClosing) winDlg.close(); }, 420);
+  }
+  winDlg.addEventListener('cancel', e => { e.preventDefault(); closeWin(); });
+  winDlg.addEventListener('close', () => {
+    winClosing = false;
+    winDlg.classList.remove('tracing');
+    if (TABS.includes(location.hash.slice(1))) history.replaceState(null, '', location.pathname + location.search);
+  });
+  window.addEventListener('resize', () => { if (winDlg.open) placePill(); });
+
+  // The Let's talk tab opened from the menu asks a general question.
+  function resetTalkDefaults() {
+    const lines = ['Name:', 'Organization:', 'What you’re building:', 'Best way to reach you:'];
+    $('#talkEmail').href = `${mailto}?subject=${encodeURIComponent('Let’s talk: Meridian Capital Ventures')}&body=${encodeURIComponent(lines.join('\r\n\r\n') + '\r\n')}`;
+    $('#talkText').textContent = 'Have a property worth building, or a startup that needs a partner? Tell us about it.';
+  }
+  resetTalkDefaults();
+
+  // #services, #about, #ventures or #talk in the address opens that tab
+  function routeHash() {
+    const h = location.hash.slice(1);
+    if (TABS.includes(h)) openWin(h, $('#menuBtn'));
+  }
+  window.addEventListener('hashchange', routeHash);
+
+  /* ---------- The menu: a meridian orbit ----------
+     The gyroscope button unfolds into an orbit in the middle of the screen.
+     The four sections ride the ring in 3D and drift like the ribbon; the
+     nearest one is the front. Hover, drag, scroll or use the arrow keys to
+     turn it. Choosing one dissolves the orbit outward and draws the window. */
+
+  const orbitEl = $('#orbit'), orbitVeil = $('#orbitVeil'), menuBtn = $('#menuBtn');
+  const oItems = [...orbitEl.querySelectorAll('.o-item')];
+  const ON = oItems.length, OSTEP = TAU / ON;
+  const O = { open: 0, to: 0, spin: 0, vel: 0, target: null, look: { x: 0, y: 0 }, lookTo: { x: 0, y: 0 }, burst: 0, leaving: false, front: -1, hover: -1 };
+  let orbitOpen = false, oDrag = false, oMoved = 0, oLast = 0, oLastT = 0, oRaf = 0, oPrev = 0;
+  const oTicks = [];
+  for (let k = 0; k < 60; k++) {
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    $('#oTicks').appendChild(c); oTicks.push(c);
+  }
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeO = t => 1 - Math.pow(1 - t, 4);
+  const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+  const upright = () => innerWidth <= 700;
+  const spinFor = i => -i * OSTEP;   // the turn that brings item i to the front
+  function orbitGeom() {
+    const vw = innerWidth, vh = innerHeight;
+    return upright()
+      ? { cx: vw / 2, cy: vh * .48, R: Math.min(vh * .3, 250), up: true }
+      : { cx: vw / 2, cy: vh * .52, R: Math.min(vw * .34, vh * .62, 470), up: false };
+  }
+  function gyroCenter() { const r = menuBtn.querySelector('.gyro').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+
+  function orbitTick(now) {
+    const dt = Math.min(.05, (now - oPrev) / 1000); oPrev = now;
+    O.open += (O.to - O.open) * Math.min(1, dt * (O.to ? 4.2 : 7));
+    if (O.target != null) {
+      const d = wrapA(O.target - O.spin);
+      O.spin += d * Math.min(1, dt * 7); O.vel = 0;
+      if (Math.abs(d) < .001) O.target = null;
+    } else if (!oDrag) {
+      O.vel *= Math.pow(.05, dt);
+      O.spin += (reduceMotion.matches || O.hover >= 0 ? 0 : .12) * dt + O.vel * dt;
+    }
+    O.look.x += (O.lookTo.x - O.look.x) * Math.min(1, dt * 4);
+    O.look.y += (O.lookTo.y - O.look.y) * Math.min(1, dt * 4);
+    drawOrbit();
+    const done = !O.to && !O.leaving && O.open < .003;
+    if (done) { O.open = 0; orbitEl.hidden = true; oRaf = 0; return; }
+    oRaf = requestAnimationFrame(orbitTick);
+  }
+  function runOrbit() { if (!oRaf) { oPrev = performance.now(); oRaf = requestAnimationFrame(orbitTick); } }
+
+  function drawOrbit() {
+    const g = orbitGeom(), o = O.leaving ? 1 : easeO(Math.max(0, Math.min(1, O.open)));
+    const from = gyroCenter();
+    const cx = lerp(from.x, g.cx, o), cy = lerp(from.y, g.cy, o);
+    const R = lerp(12, g.R, o) * (1 + O.burst * 1.6);
+    const pitch = lerp(1.2, .34 + O.look.y * .22, o);    // starts edge-on, like the gyroscope
+    const roll = g.up ? 0 : O.look.x * -.1;
+    const sp = Math.sin(pitch), cr = Math.cos(roll), sr = Math.sin(roll);
+    const fade = Math.max(0, 1 - O.burst * 1.4);
+    const P = g.up ? (x, y) => [cx + y, cy + x] : (x, y) => [cx + x * cr - y * sr, cy + x * sr + y * cr];
+    const deg = roll * 180 / Math.PI;
+    const ell = (id, rx, ry) => {
+      if (g.up) [rx, ry] = [ry, rx];
+      const el = document.getElementById(id);
+      el.setAttribute('cx', cx); el.setAttribute('cy', cy);
+      el.setAttribute('rx', Math.max(0, rx)); el.setAttribute('ry', Math.max(0, ry));
+      el.setAttribute('transform', `rotate(${g.up ? 0 : deg} ${cx} ${cy})`);
+    };
+    $('#oSvg').style.opacity = Math.min(1, o * 1.6) * fade;
+    ell('oRing', R, R * sp);
+    ell('oInner', R * .8, R * .8 * sp);
+    ell('oMeridian', R * .92 * Math.abs(Math.sin(O.spin * 1.5)), R * .62);   // a line of longitude, turning with the orbit
+    ['oCore', 'oHalo'].forEach(id => { const c = document.getElementById(id); c.setAttribute('cx', cx); c.setAttribute('cy', cy); });
+    $('#oHalo').setAttribute('r', 9 + 3 * Math.sin(performance.now() / 500));
+    oTicks.forEach((c, k) => {
+      const a = O.spin + k / oTicks.length * TAU, z = Math.cos(a);
+      const [x, y] = P(R * Math.sin(a), R * z * sp);
+      c.setAttribute('cx', x); c.setAttribute('cy', y);
+      c.setAttribute('r', k % 5 ? .9 + .25 * (z + 1) : 1.8 + .4 * (z + 1));
+      c.setAttribute('opacity', .25 + .3 * (z + 1));
+    });
+    let best = -1, bestZ = -2;
+    oItems.forEach((el, i) => {
+      const a = O.spin + i * OSTEP, z = Math.cos(a), depth = (z + 1) / 2;
+      const [x, y] = P(R * Math.sin(a), R * z * sp);
+      const sc = (.55 + .45 * depth) * lerp(.4, 1, o);
+      const stagger = O.leaving ? 1 : Math.max(0, Math.min(1, (O.open - .25 - i * .08) * 3));
+      el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${sc})`;
+      el.style.opacity = ((.16 + .84 * Math.pow(depth, 1.6)) * stagger * fade).toFixed(3);
+      el.style.zIndex = Math.round(depth * 100);
+      el.style.filter = depth < .5 ? `blur(${((.5 - depth) * 3).toFixed(2)}px)` : 'none';
+      if (z > bestZ) { bestZ = z; best = i; }
+    });
+    // the front only changes once a word is clearly closer, so the readout doesn't flicker
+    const curZ = O.front < 0 ? -2 : Math.cos(O.spin + O.front * OSTEP);
+    if (best !== O.front && O.open > .5 && !O.leaving && bestZ > curZ + .12) setOrbitFront(best);
+    const read = $('#oRead');
+    read.style.top = (g.up ? cy + R + 40 : cy + 16) + 'px';
+    read.style.opacity = Math.max(0, (o - .6) * 2.5) * fade;
+    orbitEl.querySelector('.o-hint').style.opacity = Math.max(0, (o - .7) * 3) * fade;
+  }
+  function setOrbitFront(i) {
+    O.front = i;
+    oItems.forEach((el, k) => el.classList.toggle('front', k === i));
+    const it = oItems[i], read = $('#oRead');
+    read.innerHTML = '<b></b><span></span>';
+    decode(read.querySelector('b'), `${it.querySelector('.o-no').textContent} / 0${ON}`, 300);
+    decode(read.querySelector('span'), it.dataset.read, 520);
+  }
+
+  function openOrbit() {
+    if (orbitOpen) return;
+    for (const d of document.querySelectorAll('dialog[open]')) d === tileDlg ? closeTileDialog() : d === winDlg ? closeWin() : d.close();
+    orbitOpen = true;
+    setHover(null);
+    O.to = 1; O.burst = 0; O.leaving = false; O.front = -1;
+    orbitEl.hidden = false; orbitVeil.classList.add('on');
+    document.body.classList.add('menu-open');
+    menuBtn.setAttribute('aria-expanded', 'true');
+    decode($('#menuWord'), 'Close', 360);
+    oItems.forEach((el, i) => setTimeout(() => decode(el.querySelector('.o-name')), 260 + i * 90));
+    if (reduceMotion.matches) O.open = 1;
+    runOrbit();
+    setTimeout(() => { if (orbitOpen) oItems[Math.max(0, O.front)].focus({ preventScroll: true }); }, 400);
+  }
+  function closeOrbit(keepVeil) {
+    if (!orbitOpen) return;
+    orbitOpen = false;
+    O.to = 0; O.hover = -1;
+    if (!keepVeil) orbitVeil.classList.remove('on');
+    document.body.classList.remove('menu-open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+    decode($('#menuWord'), 'Menu', 360);
+    if (reduceMotion.matches) O.open = 0;
+    runOrbit();
+  }
+  function chooseOrbit(i) {
+    O.target = O.spin + wrapA(spinFor(i) - O.spin);
+    setTimeout(() => {
+      O.leaving = true;
+      closeOrbit(true);
+      const t0 = performance.now();
+      (function grow(now) {
+        O.burst = Math.min(1, (now - t0) / 520);
+        if (O.burst < 1) requestAnimationFrame(grow);
+        else { O.leaving = false; O.open = 0; O.burst = 0; }
+      })(t0);
+      openWin(oItems[i].dataset.tab, menuBtn);
+      setTimeout(() => orbitVeil.classList.remove('on'), 350);   // the window's own backdrop takes over
+    }, reduceMotion.matches ? 0 : 240);
+  }
+
+  menuBtn.addEventListener('click', () => (orbitOpen ? closeOrbit() : openOrbit()));
+  oItems.forEach((el, i) => {
+    el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !oDrag) { O.hover = i; O.target = O.spin + wrapA(spinFor(i) - O.spin); } });
+    el.addEventListener('pointerleave', () => { O.hover = -1; });
+    el.addEventListener('focus', () => { O.target = O.spin + wrapA(spinFor(i) - O.spin); });
+    el.addEventListener('click', e => { if (oMoved > 6) { e.preventDefault(); return; } chooseOrbit(i); });
+  });
+  orbitEl.addEventListener('pointerdown', e => {
+    oDrag = true; oMoved = 0; oLast = upright() ? -e.clientY : e.clientX; oLastT = performance.now(); O.target = null;
+    orbitEl.classList.add('drag');
+  });
+  window.addEventListener('pointermove', e => {
+    if (!orbitOpen) return;
+    O.lookTo.x = e.clientX / innerWidth - .5; O.lookTo.y = e.clientY / innerHeight - .5;
+    if (!oDrag) return;
+    const cur = upright() ? -e.clientY : e.clientX, d = cur - oLast, now = performance.now();
+    oMoved += Math.abs(d);
+    O.spin += d * .006;
+    O.vel = d * .006 / Math.max(.008, (now - oLastT) / 1000);
+    oLast = cur; oLastT = now;
+  });
+  window.addEventListener('pointerup', e => {
+    if (!oDrag) return;
+    oDrag = false; orbitEl.classList.remove('drag');
+    if (oMoved < 4 && !e.target.closest('.o-item')) closeOrbit();   // a plain click on empty space closes it
+  });
+  orbitEl.addEventListener('wheel', e => { e.preventDefault(); O.target = null; O.vel += -(e.deltaY + e.deltaX) * .012; }, { passive: false });
+  window.addEventListener('keydown', e => {
+    if (!orbitOpen) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeOrbit(); menuBtn.focus({ preventScroll: true }); return; }
+    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    const i = (Math.max(0, O.front) + d + ON) % ON;
+    O.target = O.spin + wrapA(spinFor(i) - O.spin);
+    oItems[i].focus({ preventScroll: true });
+  });
+
   function openDialog(dlg, opener) {
     for (const d of document.querySelectorAll('dialog[open]')) if (d !== dlg) d.close();
     dlg._opener = opener || document.activeElement;
@@ -725,7 +1051,7 @@
   }
 
   for (const dlg of document.querySelectorAll('dialog')) {
-    const shut = () => (dlg === tileDlg ? closeTileDialog() : dlg.close());
+    const shut = () => (dlg === tileDlg ? closeTileDialog() : dlg === winDlg ? closeWin() : dlg.close());
     dlg.addEventListener('close', () => {
       dialogOpen = !!document.querySelector('dialog[open]');
       const o = dlg._opener;
@@ -742,7 +1068,7 @@
   $('#ventureList').addEventListener('click', e => {
     const b = e.target.closest('[data-venture]');
     if (!b) return;
-    openTileDialog(firstTileFor(Number(b.dataset.venture)), $('.nav-link'));
+    openTileDialog(firstTileFor(Number(b.dataset.venture)), $('#menuBtn'));
   });
 
   /* ---------- Keyboard ---------- */
@@ -762,7 +1088,7 @@
   });
 
   window.addEventListener('keydown', e => {
-    if (dialogOpen) return;
+    if (dialogOpen || orbitOpen) return;
     const dir = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
     if (!dir) return;
     e.preventDefault();
@@ -789,6 +1115,7 @@
 
   layout();
   stage.classList.add('is-ready');
+  routeHash();
   requestAnimationFrame(t => { last = t; tick(t); });
   document.fonts?.ready.then(layout);
 })();

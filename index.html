@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap">
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=19">
 </head>
 <body>
 
@@ -25,8 +25,10 @@
   <div class="frame" id="frame">
     <header class="top">
       <nav class="nav-left rise" style="--i:0" aria-label="Main">
-        <button type="button" class="nav-link" data-open="venturesDialog">Ventures</button>
-        <button type="button" class="nav-link nav-about" data-open="aboutDialog">About</button>
+        <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="orbit">
+          <span class="gyro" aria-hidden="true"><span class="gyro-in"><i></i><i></i><i></i></span><b></b></span>
+          <span class="menu-word" id="menuWord">Menu</span>
+        </button>
       </nav>
       <a class="brand rise" style="--i:1" href="./" aria-label="Meridian Capital Ventures, home">
         <img src="assets/logo-wordmark.png" alt="Meridian Capital Ventures" class="logo">
@@ -38,6 +40,25 @@
         </a>
       </div>
     </header>
+
+    <!-- The menu: a meridian orbit. The four sections ride the ring; the nearest is the front. -->
+    <div class="orbit-veil" id="orbitVeil"></div>
+    <section class="orbit" id="orbit" aria-label="Menu" hidden>
+      <svg class="o-svg" id="oSvg" aria-hidden="true">
+        <ellipse class="o-line o-faint" id="oInner"></ellipse>
+        <ellipse class="o-line o-meridian" id="oMeridian"></ellipse>
+        <ellipse class="o-line" id="oRing"></ellipse>
+        <g id="oTicks"></g>
+        <circle class="o-halo" id="oHalo" r="9"></circle>
+        <circle class="o-core" id="oCore" r="3.5"></circle>
+      </svg>
+      <button type="button" class="o-item" data-tab="ventures" data-read="Seven properties · four cities"><span class="o-no">01</span><span class="o-name">Ventures</span></button>
+      <button type="button" class="o-item" data-tab="services" data-read="For startups · what we do and how to work with us"><span class="o-no">02</span><span class="o-name">Services</span></button>
+      <button type="button" class="o-item" data-tab="about" data-read="The founding partners · the numbers"><span class="o-no">03</span><span class="o-name">About</span></button>
+      <button type="button" class="o-item" data-tab="talk" data-read="Book a call · send an email"><span class="o-no">04</span><span class="o-name">Let’s talk</span></button>
+      <p class="o-read" id="oRead" aria-live="polite"></p>
+      <p class="o-hint"><span class="hint-desktop">Drag to turn · Click to open · Esc to close</span><span class="hint-touch">Swipe to turn · Tap to open</span></p>
+    </section>
 
     <!-- One scrolling line: what we do, where, how many -->
     <div class="ticker rise" style="--i:3">
@@ -108,70 +129,132 @@
     </div>
   </dialog>
 
-  <!-- Ventures list -->
-  <dialog class="dlg dlg-lineup" id="venturesDialog" aria-labelledby="venturesTitle">
-    <div class="dlg-inner">
-      <button type="button" class="dlg-x" data-close aria-label="Close">✕</button>
-      <p class="dlg-label">Ventures</p>
-      <h2 class="dlg-title" id="venturesTitle">Our properties</h2>
-      <ol class="vlist" id="ventureList"></ol>
-      <div class="dlg-actions">
-        <button type="button" class="btn" data-close>Close</button>
+  <!-- One window, four tabs: Ventures, Services, About, Let's talk -->
+  <dialog class="dlg win" id="win" aria-label="Meridian Capital Ventures">
+    <svg class="win-trace" aria-hidden="true"><rect id="winTrace" pathLength="1"></rect></svg>
+    <header class="win-head">
+      <img class="win-logo" src="assets/logo-wordmark.png" alt="">
+      <div class="tabs" role="tablist" aria-label="Sections">
+        <span class="tab-pill" aria-hidden="true"></span>
+        <button type="button" class="tab" role="tab" id="tab-ventures" aria-controls="panel-ventures" data-tab="ventures">Ventures</button>
+        <button type="button" class="tab" role="tab" id="tab-services" aria-controls="panel-services" data-tab="services">Services</button>
+        <button type="button" class="tab" role="tab" id="tab-about" aria-controls="panel-about" data-tab="about">About</button>
+        <button type="button" class="tab" role="tab" id="tab-talk" aria-controls="panel-talk" data-tab="talk">Let’s talk</button>
       </div>
+      <button type="button" class="dlg-x" data-close aria-label="Close">✕</button>
+    </header>
+
+    <div class="win-body" id="winBody">
+
+      <section class="panel" id="panel-ventures" role="tabpanel" aria-labelledby="tab-ventures" data-panel="ventures" hidden>
+        <h2 class="p-title">Our properties</h2>
+        <p class="p-lede">Seven ventures in four cities: fine art, festivals, public art, hospitality and consumer brands.</p>
+        <ol class="vlist" id="ventureList"></ol>
+      </section>
+
+      <section class="panel" id="panel-services" role="tabpanel" aria-labelledby="tab-services" data-panel="services" hidden>
+        <h2 class="p-title">We build <em>culture</em><br>into companies.</h2>
+        <p class="p-lede">Meridian works with founders on brand, product, partnerships and production. It’s the same work behind our own seven ventures.</p>
+
+        <h3 class="sub">What we do</h3>
+        <div class="groups">
+          <div>
+            <div class="g-card"><div class="poster on-dark" style="background-color:var(--blue)"><p class="c-top"><span>Services</span><span class="c-no">01</span></p><p class="c-title"><span>Build</span></p></div></div>
+            <ul class="g-list">
+              <li><b>Venture development</b><span>The model, the plan and the first partners.</span></li>
+              <li><b>Brand and identity</b><span>Name, logo, voice and the system behind them.</span></li>
+              <li><b>Product design</b><span>Apps, websites and packaging, tested with people.</span></li>
+            </ul>
+            <p class="g-seen">Seen in Silvertone, Earthie, the Diving Horse app</p>
+          </div>
+          <div>
+            <div class="g-card"><div class="poster" style="background-color:var(--orange)"><p class="c-top"><span>Services</span><span class="c-no">02</span></p><p class="c-title"><span>Produce</span></p></div></div>
+            <ul class="g-list">
+              <li><b>Production</b><span>Events, launches and installations, end to end.</span></li>
+              <li><b>Programming</b><span>Talks, performances and a reason to come.</span></li>
+              <li><b>Experience design</b><span>How a visit feels, from the door to the follow-up.</span></li>
+            </ul>
+            <p class="g-seen">Seen in the Harlem Fine Arts Show, Diving Horse, Prima</p>
+          </div>
+          <div>
+            <div class="g-card"><div class="poster" style="background-color:var(--green)"><p class="c-top"><span>Services</span><span class="c-no">03</span></p><p class="c-title"><span>Grow</span></p></div></div>
+            <ul class="g-list">
+              <li><b>Sponsorship and partnerships</b><span>Find, pitch and keep the partners who fund the work.</span></li>
+              <li><b>Narrative capture</b><span>Photo, film and writing that tell the story.</span></li>
+            </ul>
+            <p class="g-seen">Seen in the Harlem Fine Arts Show, Send It On</p>
+          </div>
+        </div>
+
+        <h3 class="sub">How we work</h3>
+        <ol class="cells steps">
+          <li><b>Listen</b><span>Your goals, your audience, what you have.</span></li>
+          <li><b>Shape</b><span>A plan built around your company.</span></li>
+          <li><b>Produce</b><span>We do the work alongside you.</span></li>
+          <li><b>Stay</b><span>We stay on for what comes next.</span></li>
+        </ol>
+
+        <h3 class="sub">Ways to work together</h3>
+        <ul class="cells three">
+          <li><b>Project</b><span>One piece of work with a clear finish.</span></li>
+          <li><b>Retainer</b><span>Our time each month, for ongoing work.</span></li>
+          <li><b>Venture partner</b><span>For the long run, for a share of the company.</span></li>
+        </ul>
+
+        <div class="cta-row">
+          <a class="combo" id="svcEmail" href="#"><span class="combo-dot" aria-hidden="true">↗</span><span class="combo-pill">Start a project</span></a>
+          <a class="btn" id="svcBook" href="#" target="_blank" rel="noopener">Book a call</a>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-about" role="tabpanel" aria-labelledby="tab-about" data-panel="about" hidden>
+        <h2 class="p-title">We build culture<br>that lasts.</h2>
+        <p class="p-lede" id="aboutText"></p>
+        <h3 class="sub">Founding partners</h3>
+        <ul class="team" id="teamList"></ul>
+        <h3 class="sub">Process</h3>
+        <p class="dlg-text" id="processText"></p>
+        <h3 class="sub">Capabilities</h3>
+        <ul class="tags" id="capTags"></ul>
+        <h3 class="sub">Numbers</h3>
+        <ul class="numbers" id="aboutNumbers"></ul>
+        <h3 class="sub">Have a property worth building? Let’s talk.</h3>
+        <a class="big-email" id="aboutEmail" href="#"></a>
+      </section>
+
+      <section class="panel dlg-talk" id="panel-talk" role="tabpanel" aria-labelledby="tab-talk" data-panel="talk" hidden>
+        <h2 class="p-title">Let’s talk</h2>
+        <p class="p-lede" id="talkText"></p>
+        <ul class="vlist talk-list">
+          <li id="talkBookRow" hidden>
+            <a id="talkBook" target="_blank" rel="noopener">
+              <span class="v-main"><span class="v-title">Book a call</span><span class="v-desc">Pick an open time. The calendar invite comes to your inbox.</span></span>
+              <span class="v-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a id="talkEmail">
+              <span class="v-main"><span class="v-title">Send an email</span><span class="v-desc">Opens in your mail app with a few prompts to fill in.</span></span>
+              <span class="v-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href="#services" data-go="services">
+              <span class="v-main"><span class="v-title">Services</span><span class="v-desc">For startups: what we do and how to work with us.</span></span>
+              <span class="v-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        </ul>
+        <div class="talk-copy">
+          <span class="talk-addr" id="talkAddr"></span>
+          <button type="button" class="btn" id="talkCopy">Copy address</button>
+        </div>
+        <p class="sr-only" role="status" id="talkStatus"></p>
+      </section>
+
     </div>
   </dialog>
 
-  <!-- Let's talk: book a call or send an email -->
-  <dialog class="dlg dlg-talk" id="talkDialog" aria-labelledby="talkTitle">
-    <div class="dlg-inner">
-      <button type="button" class="dlg-x" data-close aria-label="Close">✕</button>
-      <h2 class="dlg-title" id="talkTitle">Let’s talk</h2>
-      <p class="dlg-text" id="talkText"></p>
-      <ul class="vlist talk-list">
-        <li id="talkBookRow" hidden>
-          <a id="talkBook" target="_blank" rel="noopener">
-            <span class="v-main"><span class="v-title">Book a call</span><span class="v-desc">Pick an open time. The calendar invite comes to your inbox.</span></span>
-            <span class="v-arrow" aria-hidden="true">↗</span>
-          </a>
-        </li>
-        <li>
-          <a id="talkEmail">
-            <span class="v-main"><span class="v-title">Send an email</span><span class="v-desc">Opens in your mail app with a few prompts to fill in.</span></span>
-            <span class="v-arrow" aria-hidden="true">↗</span>
-          </a>
-        </li>
-      </ul>
-      <div class="talk-copy">
-        <span class="talk-addr" id="talkAddr"></span>
-        <button type="button" class="btn" id="talkCopy">Copy address</button>
-      </div>
-      <p class="sr-only" role="status" id="talkStatus"></p>
-    </div>
-  </dialog>
-
-  <!-- About -->
-  <dialog class="dlg dlg-wide" id="aboutDialog" aria-labelledby="aboutTitle">
-    <div class="dlg-inner">
-      <button type="button" class="dlg-x" data-close aria-label="Close">✕</button>
-      <p class="dlg-label">About</p>
-      <h2 class="dlg-title" id="aboutTitle">We build culture that lasts.</h2>
-      <p class="dlg-text" id="aboutText"></p>
-      <h3 class="dlg-sub">Founding partners</h3>
-      <ul class="team" id="teamList"></ul>
-      <h3 class="dlg-sub">Process</h3>
-      <p class="dlg-text" id="processText"></p>
-      <h3 class="dlg-sub">Capabilities</h3>
-      <ul class="tags" id="capTags"></ul>
-      <h3 class="dlg-sub">Numbers</h3>
-      <ul class="numbers" id="aboutNumbers"></ul>
-      <h3 class="dlg-sub">Have a property worth building? Let’s talk.</h3>
-      <a class="big-email" id="aboutEmail" href="#"></a>
-      <div class="dlg-actions">
-        <button type="button" class="btn" data-close>Close</button>
-      </div>
-    </div>
-  </dialog>
-
-  <script src="app.js?v=23"></script>
+  <script src="app.js?v=25"></script>
 </body>
 </html>
