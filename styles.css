@@ -687,6 +687,21 @@ a.nav-link { color: inherit; text-decoration: none; }
 .foot b { color: var(--ink); font-weight: 600; }
 .foot-left { justify-self: start; }
 .foot-hint { justify-self: center; }
+
+/* iPhones must ask before a site can use motion, so tilt waits for this button */
+.tilt-btn {
+  display: inline-flex; align-items: center; gap: 7px; margin-left: 10px; padding: 6px 11px 6px 9px;
+  border: 1px solid rgba(18,26,49,.22); border-radius: 999px; background: rgba(255,255,255,.5);
+  font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--ink); cursor: pointer; vertical-align: middle;
+  transition: opacity .4s, transform .4s;
+}
+.tilt-btn[hidden] { display: none; }
+.tilt-btn.gone { opacity: 0; transform: scale(.9); pointer-events: none; }
+.tilt-btn i { width: 8px; height: 13px; border: 1.3px solid currentColor; border-radius: 2.5px; position: relative; animation: rock 2.4s ease-in-out infinite; }
+.tilt-btn i::after { content: ""; position: absolute; left: 50%; bottom: 1.5px; width: 2px; height: 2px; margin-left: -1px; border-radius: 50%; background: var(--gold); }
+@media (max-width: 700px) { .tilt-btn:not([hidden]) { display: flex; width: max-content; margin: 10px 0 0; } }
+@keyframes rock { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) { .tilt-btn i { animation: none; } }
 .foot-right { justify-self: end; white-space: nowrap; }
 .foot-left { white-space: nowrap; }
 .clock { font-family: var(--mono); font-size: var(--t-xs); letter-spacing: .04em; color: var(--ink); }

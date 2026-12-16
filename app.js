@@ -399,25 +399,31 @@
     addEventListener('deviceorientation', e => { tiltWhy = ''; onOrient(e); showTilt(); });
     showTilt();
   }
-  // iPhones only answer this from inside a real tap, and only show the question once
-  // per visit. If a touch didn't count as a tap, try again on the next one.
+  // iPhones must ask the visitor before a site can read motion, and only from a tap,
+  // so on iPhones tilt waits for the "Tilt to explore" button. Android needs no ask.
+  const tiltBtn = $('#tiltBtn');
+  const needsAsk = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
   function startTilt() {
     if (tiltState !== 'idle') return;
     const no = tiltOffered();
     if (no) { tiltState = 'off'; tiltWhy = no; showTilt(); return; }
-    if (typeof DeviceOrientationEvent.requestPermission !== 'function') { listenTilt(); return; }
+    if (!needsAsk) { listenTilt(); return; }
     tiltState = 'asking'; showTilt();
     DeviceOrientationEvent.requestPermission().then(r => {
       if (r === 'granted') listenTilt();
-      else { tiltState = 'denied'; tiltWhy = 'motion access refused; Safari asks again next visit'; showTilt(); }
+      else { tiltState = 'denied'; tiltWhy = 'motion access refused'; showTilt(); }
+      hideTiltBtn();
     }).catch(err => { tiltState = 'idle'; tiltWhy = 'needs a tap (' + (err && err.name) + ')'; showTilt(); });
   }
+  function hideTiltBtn() {
+    tiltBtn.classList.add('gone');
+    setTimeout(() => { tiltBtn.hidden = true; }, 450);
+  }
   if (TILT_READY) {
-    // Taps anywhere count: click and touchend are what iOS treats as a real tap.
-    addEventListener('touchend', startTilt, { capture: true, passive: true });
-    addEventListener('click', startTilt, { capture: true });
-    // Android needs no permission, so start right away.
-    if (typeof DeviceOrientationEvent === 'undefined' || typeof DeviceOrientationEvent.requestPermission !== 'function') startTilt();
+    if (needsAsk) {
+      if (!tiltOffered()) tiltBtn.hidden = false;
+      tiltBtn.addEventListener('click', e => { e.stopPropagation(); startTilt(); });
+    } else startTilt();
     addEventListener('DOMContentLoaded', showTilt); showTilt();
   }
   let hovered = null;
