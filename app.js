@@ -346,6 +346,39 @@
   let pointerType = 'mouse';
   const mouse = { x: -1, y: -1, inside: false };
   const look = { x: 0, y: 0 };   // eased cursor position, -1 to 1 from the middle
+
+  /* ---------- Tilt: on phones, the ring answers to how the phone is held ----------
+     Tipping the phone sideways rolls the ring that way and shifts the view, the
+     way the cursor does on a computer. Forward and back looks over or across it.
+     iPhones ask the visitor first, so we ask on their first touch of the ring. */
+  const tilt = { on: false, x: 0, y: 0, base: null };
+  const TILT_READY = false;   // off until it has been tried on a real phone; set true to turn it on
+  const TILT_SPIN = 34;   // deg/s at full tilt
+  function onOrient(e) {
+    if (e.beta == null || e.gamma == null) return;
+    const a = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+    let side = e.gamma, fwd = e.beta;
+    if (a === 90) { side = e.beta; fwd = -e.gamma; }
+    else if (a === -90 || a === 270) { side = -e.beta; fwd = e.gamma; }
+    if (tilt.base == null) tilt.base = fwd;
+    tilt.base += (fwd - tilt.base) * .004;            // slowly settles to however they hold it
+    const clamp = v => Math.max(-1, Math.min(1, v));
+    const dead = v => Math.abs(v) < 3 ? 0 : v - Math.sign(v) * 3;   // ignore a shaky hand
+    tilt.x = clamp(dead(side) / 22);
+    tilt.y = clamp(dead(fwd - tilt.base) / 18);
+    tilt.on = true;
+  }
+  let tiltAsked = false;
+  function startTilt() {
+    if (!TILT_READY || tiltAsked || reduceMotion.matches || !matchMedia('(pointer: coarse)').matches || !('DeviceOrientationEvent' in window)) return;
+    tiltAsked = true;
+    const listen = () => addEventListener('deviceorientation', onOrient);
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+      DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') listen(); }).catch(() => {});
+    } else listen();
+  }
+  // Android needs no permission, so start right away; iPhones wait for a touch.
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') startTilt();
   let hovered = null;
   let focusedTile = null;
   let dialogOpen = false;
@@ -372,6 +405,7 @@
       if (!focusedTile && now > snapUntil && Math.abs(snapTo - angle) < .5) snapTo = null;
     } else if (!dragging) {
       let target = calm();
+      if (tilt.on && !reduceMotion.matches) target -= tilt.x * TILT_SPIN;
       if (hovered) target = reduceMotion.matches ? 0 : HOVER;
       if (dialogOpen || focusedTile) target = 0;
       const k = Math.abs(vel) > 40 ? 1.1 : 2.2;
@@ -384,8 +418,9 @@
     const follow = mouse.inside && pointerType === 'mouse' && !reduceMotion.matches;
     if (!dialogOpen) {
       const ease = 1 - Math.exp(-dt * 3.2);
-      look.x += ((follow ? mouse.x / innerWidth * 2 - 1 : 0) - look.x) * ease;
-      look.y += ((follow ? mouse.y / innerHeight * 2 - 1 : 0) - look.y) * ease;
+      const tilted = !follow && tilt.on && !reduceMotion.matches;
+      look.x += ((follow ? mouse.x / innerWidth * 2 - 1 : tilted ? tilt.x : 0) - look.x) * ease;
+      look.y += ((follow ? mouse.y / innerHeight * 2 - 1 : tilted ? -tilt.y : 0) - look.y) * ease;
     }
     const pitch = tiltX - look.y * LOOK.pitch;
     const turn = angle + look.x * LOOK.yaw;
@@ -551,7 +586,7 @@
     const tileEl = el && el.closest('.tile');
     if (tileEl) activate(tileEl);
   }
-  window.addEventListener('pointerup', e => endPointer(e, false));
+  window.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') startTilt(); endPointer(e, false); });
   window.addEventListener('pointercancel', e => endPointer(e, true));
   document.documentElement.addEventListener('mouseleave', () => { mouse.inside = false; setHover(null); });
 
@@ -893,6 +928,7 @@
       O.vel *= Math.pow(.05, dt);
       O.spin += (reduceMotion.matches || O.hover >= 0 ? 0 : .12) * dt + O.vel * dt;
     }
+    if (tilt.on && !oDrag && !reduceMotion.matches) { O.lookTo.x = tilt.x * .5; O.lookTo.y = -tilt.y * .5; }
     O.look.x += (O.lookTo.x - O.look.x) * Math.min(1, dt * 4);
     O.look.y += (O.lookTo.y - O.look.y) * Math.min(1, dt * 4);
     drawOrbit();
@@ -971,7 +1007,7 @@
     orbitEl.hidden = false; orbitVeil.classList.add('on');
     document.body.classList.add('menu-open');
     menuBtn.setAttribute('aria-expanded', 'true');
-    decode($('#menuWord'), 'Close', 360);
+    menuBtn.setAttribute('aria-label', 'Close menu');
     oItems.forEach((el, i) => setTimeout(() => decode(el.querySelector('.o-name')), 260 + i * 90));
     if (reduceMotion.matches) O.open = 1;
     runOrbit();
@@ -984,7 +1020,7 @@
     if (!keepVeil) orbitVeil.classList.remove('on');
     document.body.classList.remove('menu-open');
     menuBtn.setAttribute('aria-expanded', 'false');
-    decode($('#menuWord'), 'Menu', 360);
+    menuBtn.setAttribute('aria-label', 'Open menu');
     if (reduceMotion.matches) O.open = 0;
     runOrbit();
   }
@@ -1004,7 +1040,7 @@
     }, reduceMotion.matches ? 0 : 240);
   }
 
-  menuBtn.addEventListener('click', () => (orbitOpen ? closeOrbit() : openOrbit()));
+  menuBtn.addEventListener('click', e => { if (e.detail) startTilt(); orbitOpen ? closeOrbit() : openOrbit(); });
   oItems.forEach((el, i) => {
     el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !oDrag) { O.hover = i; O.target = O.spin + wrapA(spinFor(i) - O.spin); } });
     el.addEventListener('pointerleave', () => { O.hover = -1; });
