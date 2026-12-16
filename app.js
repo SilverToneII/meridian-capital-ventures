@@ -352,7 +352,8 @@
      way the cursor does on a computer. Forward and back looks over or across it.
      iPhones ask the visitor first, so we ask on their first touch of the ring. */
   const tilt = { on: false, x: 0, y: 0, base: null };
-  const TILT_READY = false;   // off until it has been tried on a real phone; set true to turn it on
+  // Off for visitors until it has been tried on a real phone; ?tilt in the address turns it on for testing.
+  const TILT_READY = /[?&]tilt\b/.test(location.search);
   const TILT_SPIN = 34;   // deg/s at full tilt
   function onOrient(e) {
     if (e.beta == null || e.gamma == null) return;
