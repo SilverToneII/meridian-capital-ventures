@@ -369,17 +369,57 @@
     tilt.y = clamp(dead(fwd - tilt.base) / 18);
     tilt.on = true;
   }
-  let tiltAsked = false;
-  function startTilt() {
-    if (!TILT_READY || tiltAsked || reduceMotion.matches || !matchMedia('(pointer: coarse)').matches || !('DeviceOrientationEvent' in window)) return;
-    tiltAsked = true;
-    const listen = () => addEventListener('deviceorientation', onOrient);
-    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
-      DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') listen(); }).catch(() => {});
-    } else listen();
+  // 'idle' (not asked yet, or the ask was refused because it wasn't a real tap),
+  // 'asking', 'on', 'denied', 'off' (not offered on this device).
+  let tiltState = 'idle', tiltWhy = '';
+  const tiltDebug = /[?&]tilt=debug\b/.test(location.search);
+  let tiltNote = null;
+  function showTilt() {
+    if (!tiltDebug) return;
+    if (!tiltNote) {
+      tiltNote = document.createElement('div');
+      tiltNote.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;padding:6px 9px;border-radius:8px;background:rgba(18,26,49,.85);color:#fff;font:11px/1.35 ui-monospace,Menlo,monospace;pointer-events:none;white-space:pre';
+      document.body.appendChild(tiltNote);
+    }
+    tiltNote.textContent = `tilt: ${tiltState}${tiltWhy ? ' · ' + tiltWhy : ''}\nseen ${JSON.stringify(tiltSeen)}` +
+      (tilt.on ? `\nside ${tilt.x.toFixed(2)} · fwd ${tilt.y.toFixed(2)}` : '');
   }
-  // Android needs no permission, so start right away; iPhones wait for a touch.
-  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') startTilt();
+  const tiltSeen = {};
+  if (tiltDebug) for (const t of ['touchstart', 'touchend', 'pointerup', 'click']) addEventListener(t, e => { tiltSeen[t] = (tiltSeen[t] || 0) + 1; showTilt(); }, { capture: true, passive: true });
+  function tiltOffered() {
+    if (!TILT_READY) return 'no ?tilt in address';
+    if (reduceMotion.matches) return 'Reduce Motion is on';
+    if (!matchMedia('(pointer: coarse)').matches) return 'not a touch screen';
+    if (!('DeviceOrientationEvent' in window)) return 'no motion sensors';
+    return '';
+  }
+  function listenTilt() {
+    if (tiltState === 'on') return;
+    tiltState = 'on'; tiltWhy = 'waiting for motion';
+    addEventListener('deviceorientation', e => { tiltWhy = ''; onOrient(e); showTilt(); });
+    showTilt();
+  }
+  // iPhones only answer this from inside a real tap, and only show the question once
+  // per visit. If a touch didn't count as a tap, try again on the next one.
+  function startTilt() {
+    if (tiltState !== 'idle') return;
+    const no = tiltOffered();
+    if (no) { tiltState = 'off'; tiltWhy = no; showTilt(); return; }
+    if (typeof DeviceOrientationEvent.requestPermission !== 'function') { listenTilt(); return; }
+    tiltState = 'asking'; showTilt();
+    DeviceOrientationEvent.requestPermission().then(r => {
+      if (r === 'granted') listenTilt();
+      else { tiltState = 'denied'; tiltWhy = 'motion access refused; Safari asks again next visit'; showTilt(); }
+    }).catch(err => { tiltState = 'idle'; tiltWhy = 'needs a tap (' + (err && err.name) + ')'; showTilt(); });
+  }
+  if (TILT_READY) {
+    // Taps anywhere count: click and touchend are what iOS treats as a real tap.
+    addEventListener('touchend', startTilt, { capture: true, passive: true });
+    addEventListener('click', startTilt, { capture: true });
+    // Android needs no permission, so start right away.
+    if (typeof DeviceOrientationEvent === 'undefined' || typeof DeviceOrientationEvent.requestPermission !== 'function') startTilt();
+    addEventListener('DOMContentLoaded', showTilt); showTilt();
+  }
   let hovered = null;
   let focusedTile = null;
   let dialogOpen = false;
@@ -587,7 +627,7 @@
     const tileEl = el && el.closest('.tile');
     if (tileEl) activate(tileEl);
   }
-  window.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') startTilt(); endPointer(e, false); });
+  window.addEventListener('pointerup', e => endPointer(e, false));
   window.addEventListener('pointercancel', e => endPointer(e, true));
   document.documentElement.addEventListener('mouseleave', () => { mouse.inside = false; setHover(null); });
 
@@ -1041,7 +1081,7 @@
     }, reduceMotion.matches ? 0 : 240);
   }
 
-  menuBtn.addEventListener('click', e => { if (e.detail) startTilt(); orbitOpen ? closeOrbit() : openOrbit(); });
+  menuBtn.addEventListener('click', () => (orbitOpen ? closeOrbit() : openOrbit()));
   oItems.forEach((el, i) => {
     el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !oDrag) { O.hover = i; O.target = O.spin + wrapA(spinFor(i) - O.spin); } });
     el.addEventListener('pointerleave', () => { O.hover = -1; });
